@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
+import re
 from typing import Any
 
 
@@ -34,10 +35,19 @@ class IntegrationInfo:
 
 @dataclass(frozen=True, slots=True)
 class Source:
-    """A config entry, or a YAML platform, that provides devices."""
+    """A config entry, or a YAML platform, that provides devices.
+
+    `through` is set when another integration carries the devices, such as MQTT.
+    """
 
     domain: str
     reach: Reach
+    through: str | None = None
+
+    @property
+    def provider(self) -> str:
+        """Return the integration that Home Assistant sees."""
+        return self.through or self.domain
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +60,7 @@ class Unit:
     sources: frozenset[Source]
     manufacturer: str | None = None
     model: str | None = None
+    kinds: frozenset[str] = frozenset()  # Entity domains, such as "camera".
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,8 +115,10 @@ def classify(
     rule = knowledge["entry_rules"].get(domain)
     if rule and entry_data is not None:
         value = entry_data.get(rule["key"])
-        matched = bool(value) if "present" in rule else value == rule["equals"]
+        matched = bool(value) if "present" in rule else value in rule["in"]
         return Reach(rule["then"] if matched else rule["else"])
+    if corrected := knowledge["corrections"].get(domain):
+        return Reach(corrected)
 
     reach = _declared_reach(manifest)
     match manifest.get("integration_type"):
@@ -136,6 +149,98 @@ def _declared_reach(manifest: Mapping[str, Any]) -> Reach:
     if connectivity and "cloud" not in connectivity:
         return Reach.LOCAL
     return Reach.UNKNOWN
+
+
+def _brand(name: str) -> str:
+    """Return a name in a form that two sources are likely to share."""
+    name = re.sub(r"[,.]", "", name.casefold())
+    return re.sub(r"\s+(inc|llc|ltd|gmbh|corp|corporation|co)$", "", name).strip()
+
+
+def cloud_only_brands(descriptions: Mapping[str, Any]) -> frozenset[str]:
+    """Return the brands that Home Assistant itself only reaches by the cloud.
+
+    The catalog of integrations comes with Home Assistant, so this covers every
+    brand it knows and stays up to date with it.
+    """
+    core = descriptions["core"]["integration"]
+    classes: dict[str, str] = {}
+    for domain, item in core.items():
+        for key, part in (item.get("integrations") or {domain: item}).items():
+            classes[key] = part.get("iot_class") or ""
+
+    def cloud_only(domain: str, item: Mapping[str, Any]) -> bool:
+        if item.get("iot_standards"):
+            return False  # The brand also sells Zigbee or Z-Wave devices.
+        parts = item.get("integrations") or {domain: item}
+        found = {classes.get(p.get("supported_by", d), "") for d, p in parts.items()}
+        return all(iot_class.startswith("cloud") for iot_class in found)
+
+    # A few names are only in the translations. Their domain is close enough.
+    return frozenset(
+        _brand(item.get("name") or re.sub(r"_(server|cloud)$", "", domain))
+        for domain, item in core.items()
+        if cloud_only(domain, item)
+    )
+
+
+def find_bridge(
+    knowledge: Mapping[str, Any],
+    *,
+    through: str,
+    identifiers: Iterable[str],
+    manufacturer: str | None,
+    parent: str | None,
+    brands: frozenset[str],
+) -> Source | None:
+    """Tell what is behind a device that reaches Home Assistant by a bridge.
+
+    MQTT or HomeKit are local, but the software that feeds them may sign in to a
+    vendor's cloud. Rules are tried in order. The last resort is the brand: if
+    Home Assistant only knows a cloud access for it, nothing proves that this
+    device works without, so it is left as unknown.
+    """
+    maker = _brand(manufacturer or "")
+    for rule in knowledge["bridges"]:
+        if through not in rule["through"]:
+            continue
+        if (prefix := rule.get("identifier")) and not any(
+            item.startswith(prefix) for item in identifiers
+        ):
+            continue
+        # The identifier of an app is the id of its repository, then its name.
+        if (app := rule.get("app")) and not any(
+            item.partition("_")[2] == app for item in identifiers
+        ):
+            continue
+        if (name := rule.get("manufacturer")) and _brand(name) != maker:
+            continue
+        if (name := rule.get("parent")) and _brand(name) != _brand(parent or ""):
+            continue
+        if rule["reach"] == "brand":
+            reach = Reach.UNKNOWN if maker in brands else Reach.LOCAL
+        else:
+            reach = Reach(rule["reach"])
+        if integration := rule.get("integration"):
+            return Source(integration, reach, through)
+        return Source(through, reach)
+    return None
+
+
+def main_sources(
+    sources: Iterable[Source], aside: Iterable[str], watching: Iterable[str]
+) -> set[Source]:
+    """Keep the sources that really control a device.
+
+    `aside` are the integrations that only lend a hand: routers, which see the
+    device on the network, and add-ons, which give it more entities. They matter
+    only when nothing else knows the device. `watching` are the routers for which
+    it is a mere client: a laptop on the network is not a device of the home.
+    """
+    found, aside, watching = set(sources), set(aside), set(watching)
+    if main := {source for source in found if source.provider not in aside}:
+        return main
+    return {source for source in found if source.provider not in watching}
 
 
 def unit_reach(unit: Unit) -> Reach:
@@ -192,8 +297,14 @@ def _alternatives(
 ) -> list[dict[str, Any]]:
     """Return alternatives, the ones already at hand first, then the easiest."""
     result = []
+    kinds: set[str] = set()
+    for unit in snapshot.units:
+        if domain in _cloud_domains(unit):
+            kinds |= unit.kinds
     for key in knowledge["integrations"].get(domain, {}).get("alternatives", []):
         item = knowledge["alternatives"][key]
+        if kinds and "kinds" in item and kinds.isdisjoint(item["kinds"]):
+            continue  # No alarm here, so nothing to say about its sensors.
         missing = [n for n in item["needs"] if n not in snapshot.capabilities]
         installed = (
             item.get("domain") in snapshot.integrations and item["domain"] != domain
@@ -215,6 +326,21 @@ def _alternatives(
         )
     result.sort(key=lambda a: (not a["installed"], a["effort"], len(a["missing"])))
     return result
+
+
+def _source_name(
+    source: Source, snapshot: Snapshot, knowledge: Mapping[str, Any]
+) -> str:
+    """Return the name of a source, and of what carries it."""
+    names = [
+        info.name if (info := snapshot.integrations.get(domain)) else domain
+        for domain in (source.domain, source.through)
+        if domain
+    ]
+    # The names from the knowledge base already say which software it is.
+    if len(names) == 1 or "name" in knowledge["integrations"].get(source.domain, {}):
+        return names[0]
+    return f"{names[0]} ({names[1]})"
 
 
 def _automation_status(automation: AutomationInfo) -> tuple[str, list[str]]:
@@ -308,6 +434,12 @@ def build_report(
     shutdowns.sort(key=lambda s: (s["past"], s["date"]))
 
     shown = {Reach.LOCAL, Reach.CLOUD, Reach.UNKNOWN}
+    paths = Counter(
+        (source.domain, source.through or "", reaches[unit.id].value)
+        for unit in snapshot.units
+        for source in unit.sources
+        if source.reach is reaches[unit.id]
+    )
     return {
         "score": score,
         "counts": {
@@ -323,9 +455,11 @@ def build_report(
                 "area": unit.area,
                 "reach": reaches[unit.id].value,
                 "via": sorted(
-                    snapshot.integrations[s.domain].name
-                    for s in unit.sources
-                    if s.domain in snapshot.integrations and s.reach is reaches[unit.id]
+                    {
+                        _source_name(source, snapshot, knowledge)
+                        for source in unit.sources
+                        if source.reach is reaches[unit.id]
+                    }
                 ),
             }
             for unit in sorted(snapshot.units, key=lambda u: u.name.casefold())
@@ -342,5 +476,9 @@ def build_report(
             ),
             key=str.casefold,
         ),
+        "paths": [
+            {"domain": domain, "through": through, "reach": reach, "devices": devices}
+            for (domain, through, reach), devices in sorted(paths.items())
+        ],
         "knowledge_updated": knowledge["updated"],
     }

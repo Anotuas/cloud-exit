@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -27,14 +28,22 @@ def get(path: str) -> Any:
     """Read from the GitHub API."""
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "cloud-exit-check",
+        "User-Agent": "knowledge-check",
     }
     if token := os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {token}"
-    with urlopen(
-        Request(API + quote(path, safe="/?=."), headers=headers), timeout=30
-    ) as reply:
-        return json.load(reply)
+    request = Request(API + quote(path, safe="/?=."), headers=headers)
+    for last in (False, False, True):
+        try:
+            with urlopen(request, timeout=30) as reply:
+                return json.load(reply)
+        except HTTPError:
+            raise
+        except OSError:  # A dropped connection says nothing about the project.
+            if last:
+                raise
+            time.sleep(2)
+    return None
 
 
 def manifest(repo: str, path: str) -> dict[str, Any]:
@@ -42,7 +51,7 @@ def manifest(repo: str, path: str) -> dict[str, Any]:
     return json.loads(base64.b64decode(get(f"repos/{repo}/contents/{path}")["content"]))
 
 
-def check(item: dict[str, Any]) -> str | None:
+def check(item: dict[str, Any], hybrid: set[str]) -> str | None:
     """Return what is wrong with an alternative."""
     repo, domain = item.get("repo"), item.get("domain")
     if repo:
@@ -59,7 +68,8 @@ def check(item: dict[str, Any]) -> str | None:
                 "" if root.get("content_in_root") else f"custom_components/{domain}/"
             )
             found = manifest(repo, f"{folder}manifest.json")
-            if not found.get("iot_class", "").startswith(("local", "assumed")):
+            local = found.get("iot_class", "").startswith(("local", "assumed"))
+            if not local and domain not in hybrid:
                 return f"iot_class is {found.get('iot_class')}"
     elif item["type"] == "core" and domain:
         found = manifest(
@@ -73,10 +83,13 @@ def check(item: dict[str, Any]) -> str | None:
 def main() -> int:
     """Check every alternative."""
     problems = 0
-    alternatives = json.loads(KNOWLEDGE.read_text(encoding="utf-8"))["alternatives"]
+    knowledge = json.loads(KNOWLEDGE.read_text(encoding="utf-8"))
+    alternatives = knowledge["alternatives"]
+    # These offer both, so their manifest may say "cloud".
+    hybrid = set(knowledge["entry_rules"])
     for key, item in alternatives.items():
         try:
-            problem = check(item)
+            problem = check(item, hybrid)
         except HTTPError as err:
             problem = f"HTTP {err.code}"
         if problem:

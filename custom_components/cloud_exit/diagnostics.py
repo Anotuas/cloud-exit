@@ -28,5 +28,6 @@ async def async_get_config_entry_diagnostics(
             }
             for item in report["integrations"]
         ],
+        "paths": report["paths"],
         "shutdowns": [item["id"] for item in report["shutdowns"]],
     }

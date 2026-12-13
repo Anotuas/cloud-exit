@@ -290,7 +290,9 @@
   "entry_rules": {
     "overkiz": {
       "key": "api_type",
-      "equals": "local",
+      "in": [
+        "local"
+      ],
       "then": "local",
       "else": "cloud"
     },
@@ -302,13 +304,17 @@
     },
     "mill": {
       "key": "connection_type",
-      "equals": "Local",
+      "in": [
+        "Local"
+      ],
       "then": "local",
       "else": "cloud"
     },
     "adax": {
       "key": "connection_type",
-      "equals": "Local",
+      "in": [
+        "Local"
+      ],
       "then": "local",
       "else": "cloud"
     },
@@ -317,8 +323,204 @@
       "present": true,
       "then": "local",
       "else": "cloud"
+    },
+    "roomba_plus": {
+      "key": "connection_type",
+      "in": [
+        "cloud_only"
+      ],
+      "then": "cloud",
+      "else": "local"
+    },
+    "xiaomi_miot": {
+      "key": "conn_mode",
+      "in": [
+        "auto",
+        "cloud"
+      ],
+      "then": "cloud",
+      "else": "local"
     }
   },
+  "corrections": {
+    "foxess_modbus": "local",
+    "lorawan": "local",
+    "mqtt": "local",
+    "octoprint": "local",
+    "solaredge_modbus": "local",
+    "tapo_control": "local"
+  },
+  "watchers": {
+    "categories": [
+      "computers_network.routers_network",
+      "presence_location.network_presence"
+    ],
+    "domains": [
+      "actiontec",
+      "adguard",
+      "airos",
+      "arris_tg2492lg",
+      "aruba",
+      "asusrouter",
+      "asuswrt",
+      "bbox",
+      "bt_home_hub_5",
+      "bt_smarthub",
+      "cisco_ios",
+      "cisco_mobility_express",
+      "cppm_tracker",
+      "cudy_router",
+      "ddwrt",
+      "devolo_home_network",
+      "dnsip",
+      "duckdns",
+      "ebox",
+      "fido",
+      "fing",
+      "fortios",
+      "freebox",
+      "freedns",
+      "fritz",
+      "glinet_router",
+      "google_wifi",
+      "hitron_coda",
+      "huawei_lte",
+      "huawei_mesh_router",
+      "keenetic_ndms2",
+      "keenetic_router_pro",
+      "linksys_smart",
+      "linksys_velop",
+      "livebox",
+      "luci",
+      "meraki",
+      "mikrotik",
+      "mikrotik_extended",
+      "mikrotik_router",
+      "mullvad",
+      "mythicbeastsdns",
+      "namecheapdns",
+      "netgear",
+      "netgear_lte",
+      "nextdns",
+      "no_ip",
+      "omada",
+      "openwrt",
+      "openwrt_ubus",
+      "opnsense",
+      "pi_hole",
+      "ping",
+      "qnap_qsw",
+      "quantum_gateway",
+      "ruckus_unleashed",
+      "sfr_box",
+      "sky_hub",
+      "snmp",
+      "starlink",
+      "swisscom",
+      "synology_srm",
+      "tailscale",
+      "teltonika",
+      "thomson",
+      "tomato",
+      "tplink_deco",
+      "tplink_omada",
+      "tplink_router",
+      "ubus",
+      "unifi",
+      "unifi_direct",
+      "upc_connect",
+      "upnp",
+      "vilfo",
+      "vodafone_station",
+      "xiaomi",
+      "zte_router"
+    ]
+  },
+  "bridges": [
+    {
+      "name": "Zigbee2MQTT",
+      "through": [
+        "mqtt"
+      ],
+      "identifier": "zigbee2mqtt_",
+      "reach": "local",
+      "source": "https://github.com/Koenkk/zigbee2mqtt"
+    },
+    {
+      "name": "Z-Wave JS UI",
+      "through": [
+        "mqtt"
+      ],
+      "identifier": "zwavejs2mqtt_",
+      "reach": "local",
+      "source": "https://github.com/zwave-js/zwave-js-ui"
+    },
+    {
+      "name": "Govee to MQTT",
+      "through": [
+        "mqtt"
+      ],
+      "identifier": "gv2mqtt",
+      "reach": "unknown",
+      "source": "https://github.com/wez/govee2mqtt"
+    },
+    {
+      "name": "ring-mqtt, homebridge-ring",
+      "through": [
+        "homekit_controller",
+        "mqtt"
+      ],
+      "manufacturer": "Ring",
+      "reach": "cloud",
+      "integration": "ring",
+      "source": "https://github.com/tsightler/ring-mqtt"
+    },
+    {
+      "name": "MyElectricalData",
+      "through": [
+        "mqtt"
+      ],
+      "manufacturer": "MyElectricalData",
+      "reach": "cloud",
+      "integration": "myelectricaldata",
+      "source": "https://github.com/MyElectricalData/myelectricaldata_import"
+    },
+    {
+      "name": "ha-linky",
+      "through": [
+        "hassio"
+      ],
+      "app": "linky",
+      "reach": "cloud",
+      "integration": "ha_linky",
+      "source": "https://github.com/bokub/ha-linky"
+    },
+    {
+      "name": "Homebridge",
+      "through": [
+        "homekit_controller"
+      ],
+      "parent": "homebridge.io",
+      "reach": "brand",
+      "source": "https://github.com/homebridge/homebridge"
+    },
+    {
+      "name": "Scrypted",
+      "through": [
+        "homekit_controller"
+      ],
+      "parent": "scrypted.app",
+      "reach": "brand",
+      "source": "https://github.com/koush/scrypted"
+    },
+    {
+      "name": "Any other MQTT device",
+      "through": [
+        "mqtt"
+      ],
+      "reach": "brand"
+    }
+  ],
   "alternatives": {
     "homekit": {
       "name": "HomeKit Device",
@@ -1471,6 +1673,152 @@
         "fr": "Au moment de le remplacer, choisissez un modèle basé sur un standard local."
       },
       "limits": null
+    },
+    "teleinfo": {
+      "name": "Teleinfo",
+      "type": "core",
+      "domain": "teleinfo",
+      "url": "https://www.home-assistant.io/integrations/teleinfo/",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Plug a Teleinfo USB adapter into the customer output (TIC) of the Linky meter, then add the integration.",
+        "fr": "Branchez un adaptateur USB Téléinfo sur la sortie client (TIC) du compteur Linky, puis ajoutez l'intégration."
+      },
+      "limits": {
+        "en": "French meters in \"historique\" mode only. It reads live values and indexes, not past consumption.",
+        "fr": "Compteurs en mode historique uniquement. Donne les mesures en direct et les index, pas l'historique passé."
+      }
+    },
+    "linkytic": {
+      "name": "LinkyTIC",
+      "type": "hacs",
+      "domain": "linkytic",
+      "repo": "hekmon/linkytic",
+      "url": "https://github.com/hekmon/linkytic",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Connect a serial adapter to the customer output (TIC) of the Linky meter.",
+        "fr": "Branchez un adaptateur série sur la sortie client (TIC) du compteur Linky."
+      },
+      "limits": {
+        "en": "Supports the \"historique\" and \"standard\" modes. Not for Zigbee modules.",
+        "fr": "Gère les modes historique et standard. Pas pour les modules Zigbee."
+      }
+    },
+    "zlinky": {
+      "name": "ZLinky_TIC",
+      "type": "hardware",
+      "url": "https://github.com/fairecasoimeme/Zlinky_TIC",
+      "effort": 3,
+      "needs": [
+        "zigbee"
+      ],
+      "setup": {
+        "en": "Fit this Zigbee module in the Linky meter, then pair it with your Zigbee adapter. The meter powers it.",
+        "fr": "Placez ce module Zigbee dans le compteur Linky, puis associez-le à votre clé Zigbee. Le compteur l'alimente."
+      },
+      "limits": {
+        "en": "The meter must be within reach of your Zigbee network.",
+        "fr": "Le compteur doit être à portée de votre réseau Zigbee."
+      }
+    },
+    "esphome_teleinfo": {
+      "name": {
+        "en": "ESPHome Teleinfo",
+        "fr": "Téléinfo avec ESPHome"
+      },
+      "type": "firmware",
+      "url": "https://esphome.io/components/sensor/teleinfo/",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "setup": {
+        "en": "Wire an ESP board to the customer output (TIC) of the meter.",
+        "fr": "Reliez une carte ESP à la sortie client (TIC) du compteur."
+      },
+      "limits": {
+        "en": "Needs a small interface circuit.",
+        "fr": "Nécessite un petit circuit d'interface."
+      }
+    },
+    "roomba_local": {
+      "name": "iRobot Roomba and Braava",
+      "type": "core",
+      "domain": "roomba",
+      "url": "https://www.home-assistant.io/integrations/roomba/",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Add the robot from your network. Home Assistant retrieves its local password during setup.",
+        "fr": "Ajoutez le robot depuis votre réseau. Home Assistant récupère son mot de passe local pendant la configuration."
+      },
+      "limits": {
+        "en": "Not for the newer Combo 105 and 505, Plus 400 and Max robots, which have no local connection.",
+        "fr": "Pas pour les robots récents Combo 105 et 505, Plus 400 et Max, qui n'ont pas de connexion locale."
+      }
+    },
+    "ring_zwave": {
+      "name": {
+        "en": "Ring Alarm sensors over Z-Wave",
+        "fr": "Capteurs Ring Alarm en Z-Wave"
+      },
+      "type": "radio",
+      "url": "https://www.home-assistant.io/integrations/zwave_js/",
+      "effort": 2,
+      "needs": [
+        "zwave"
+      ],
+      "kinds": [
+        "alarm_control_panel"
+      ],
+      "setup": {
+        "en": "Remove the sensor, keypad or siren from the Ring base, then include it with your own Z-Wave adapter.",
+        "fr": "Retirez le capteur, le clavier ou la sirène de la base Ring, puis incluez-le avec votre propre clé Z-Wave."
+      },
+      "limits": {
+        "en": "Ring Alarm accessories only, not cameras or doorbells.",
+        "fr": "Accessoires Ring Alarm uniquement, pas les caméras ni les sonnettes."
+      }
+    },
+    "xiaomi_miot_local": {
+      "name": {
+        "en": "Xiaomi Miot in local mode",
+        "fr": "Xiaomi Miot en mode local"
+      },
+      "type": "hacs",
+      "domain": "xiaomi_miot",
+      "repo": "al-one/hass-xiaomi-miot",
+      "url": "https://github.com/al-one/hass-xiaomi-miot",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "In the settings of the integration, choose the \"Local\" connection mode.",
+        "fr": "Dans les réglages de l'intégration, choisissez le mode de connexion « Local »."
+      },
+      "limits": {
+        "en": "Wi-Fi devices that support it only. The others become unavailable.",
+        "fr": "Seulement les appareils Wi-Fi compatibles. Les autres deviennent indisponibles."
+      }
+    },
+    "xiaomi_gateway3": {
+      "name": "Xiaomi Gateway 3",
+      "type": "hacs",
+      "domain": "xiaomi_gateway3",
+      "repo": "AlexxIT/XiaomiGateway3",
+      "url": "https://github.com/AlexxIT/XiaomiGateway3",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Control a Xiaomi or Aqara gateway, and the devices paired with it, over your network.",
+        "fr": "Pilotez une passerelle Xiaomi ou Aqara, et les appareils qui lui sont associés, par votre réseau."
+      },
+      "limits": {
+        "en": "Some gateways and firmware versions only: check the list first.",
+        "fr": "Seulement certaines passerelles et versions de firmware : vérifiez d'abord la liste."
+      }
     }
   },
   "integrations": {
@@ -1653,6 +2001,19 @@
         "grott"
       ]
     },
+    "ha_linky": {
+      "name": "Linky (ha-linky)",
+      "alternatives": [
+        "teleinfo",
+        "linkytic",
+        "zlinky",
+        "esphome_teleinfo"
+      ],
+      "note": {
+        "en": "These read the meter itself. Keep the cloud one if you want the past consumption from Enedis.",
+        "fr": "Ces solutions lisent le compteur lui-même. Gardez l'accès cloud si vous voulez l'historique fourni par Enedis."
+      }
+    },
     "hikconnect": {
       "alternatives": [
         "hikvision"
@@ -1700,6 +2061,14 @@
         "dahua"
       ]
     },
+    "keyatome": {
+      "alternatives": [
+        "teleinfo",
+        "linkytic",
+        "zlinky",
+        "esphome_teleinfo"
+      ]
+    },
     "lg_thinq": {
       "alternatives": [
         "rethink"
@@ -1734,6 +2103,19 @@
       "alternatives": [
         "miele_lan"
       ]
+    },
+    "myelectricaldata": {
+      "name": "Linky (MyElectricalData)",
+      "alternatives": [
+        "teleinfo",
+        "linkytic",
+        "zlinky",
+        "esphome_teleinfo"
+      ],
+      "note": {
+        "en": "These read the meter itself. Keep the cloud one if you want the past consumption from Enedis.",
+        "fr": "Ces solutions lisent le compteur lui-même. Gardez l'accès cloud si vous voulez l'historique fourni par Enedis."
+      }
     },
     "mypyllant": {
       "alternatives": [
@@ -1783,11 +2165,12 @@
     },
     "ring": {
       "alternatives": [
+        "ring_zwave",
         "local_camera"
       ],
       "note": {
-        "en": "No reliable way to use these cameras without the vendor's cloud is listed yet.",
-        "fr": "Aucun moyen fiable d'utiliser ces caméras sans le cloud de la marque n'est répertorié à ce jour."
+        "en": "No reliable way to use Ring cameras and doorbells without the vendor's cloud is listed yet. ring-mqtt and Homebridge go through it too.",
+        "fr": "Aucun moyen fiable d'utiliser les caméras et sonnettes Ring sans le cloud de la marque n'est répertorié à ce jour. ring-mqtt et Homebridge passent aussi par lui."
       }
     },
     "roborock": {
@@ -1798,6 +2181,22 @@
       "note": {
         "en": "Commands stay local for most vacuums, but maps and setup go through the cloud.",
         "fr": "Les commandes restent locales pour la plupart des robots, mais les cartes et la configuration passent par le cloud."
+      }
+    },
+    "roomba_plus": {
+      "alternatives": [],
+      "note": {
+        "en": "This robot has no local connection: the integration itself goes through iRobot's cloud.",
+        "fr": "Ce robot n'a pas de connexion locale : l'intégration elle-même passe par le cloud d'iRobot."
+      }
+    },
+    "roomba_v4": {
+      "alternatives": [
+        "roomba_local"
+      ],
+      "note": {
+        "en": "Older robots have a local connection. The Combo 105 and 505, Plus 400 and Max do not.",
+        "fr": "Les robots plus anciens ont une connexion locale. Les Combo 105 et 505, Plus 400 et Max n'en ont pas."
       }
     },
     "samsungtv_smart": {
@@ -1957,6 +2356,18 @@
       "alternatives": [
         "thingino",
         "local_standard"
+      ]
+    },
+    "xiaomi_home": {
+      "alternatives": [
+        "xiaomi_miot_local",
+        "xiaomi_gateway3"
+      ]
+    },
+    "xiaomi_miot": {
+      "alternatives": [
+        "xiaomi_miot_local",
+        "xiaomi_gateway3"
       ]
     },
     "xtend_tuya": {

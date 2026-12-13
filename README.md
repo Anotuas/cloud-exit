@@ -56,19 +56,22 @@ The score is the share of your devices that still answer Home Assistant without 
 | --- | --- |
 | Reached on your network, by radio or by infrared | Local |
 | Reached through a vendor's servers | Cloud |
-| Reached both ways | Local, since one local path is enough |
+| Reached both ways | Local, since one local path is enough. A router that merely sees the device is not one. |
+| Reached through MQTT or HomeKit | Depends on what feeds them: Zigbee2MQTT is local, ring-mqtt is not |
 | Weather, streaming, cars and other online services | Not counted |
 | Helpers, trackers, updates and software | Not counted |
 
 Cloud Exit relies on what each integration declares, so it works with any integration, custom ones included. Keep these limits in mind:
 
 - It does not test your connection. "Local" means that Home Assistant talks to the device directly. Some of these devices still need the internet for setup, or for features such as maps.
+- A bridge does not always say how it reaches a device. When Home Assistant itself only knows a cloud access for that brand, the device is shown as "not known" and left out of the score.
+- Apps that only write statistics have no device to show. Cloud Exit knows ha-linky; others may be missing.
 - If you add a device a second time through a local integration, it can count twice until you remove the cloud one, because nothing links the two.
 - In automations, it follows scripts, scenes, groups, areas, floors and labels. It does not analyse templates, notifications and other actions called by name.
 
 ## Missing an alternative?
 
-The list covers 86 integrations. Adding one takes a few lines of JSON, no Python: see [CONTRIBUTING.md](CONTRIBUTING.md), or [suggest it in an issue](https://github.com/Anotuas/cloud-exit/issues/new?template=alternative.yml).
+The list covers 93 integrations. Adding one takes a few lines of JSON, no Python: see [CONTRIBUTING.md](CONTRIBUTING.md), or [suggest it in an issue](https://github.com/Anotuas/cloud-exit/issues/new?template=alternative.yml).
 
 Cloud Exit is a community project. It is not affiliated with Home Assistant or with the vendors it mentions. Check the instructions of each project before you change a firmware or open a device.
 

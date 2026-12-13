@@ -21,34 +21,13 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
 from homeassistant.setup import async_setup_component
 
-from .harness import MockConfigEntry, MockModule, mock_integration
-
-
-def add_device(hass: HomeAssistant, domain: str, name: str, **kwargs) -> dr.DeviceEntry:
-    """Add a device with a switch, provided by an integration."""
-    entry = next(iter(hass.config_entries.async_entries(domain)), None)
-    if entry is None:
-        entry = MockConfigEntry(domain=domain, data=kwargs.pop("data", {}))
-        entry.add_to_hass(hass)
-    slug = name.lower().replace(" ", "_")
-    device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id,
-        identifiers={(domain, slug)},
-        name=name,
-        **kwargs,
-    )
-    er.async_get(hass).async_get_or_create(
-        "switch", domain, slug, config_entry=entry, device_id=device.id,
-        suggested_object_id=slug,
-    )  # fmt: skip
-    return device
-
-
-async def setup(hass: HomeAssistant, entry: MockConfigEntry) -> dict:
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    return entry.runtime_data.data
+from .harness import (
+    MockConfigEntry,
+    MockModule,
+    add_device,
+    mock_integration,
+    setup,
+)
 
 
 async def test_config_flow_needs_no_input(hass: HomeAssistant) -> None:
