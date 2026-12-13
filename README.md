@@ -26,6 +26,8 @@ You need Home Assistant 2026.3 or later. Since 2026.11 the Marketplace is built 
 
    [![Open your Home Assistant instance and open Cloud Exit in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Anotuas&repository=cloud-exit&category=integration)
 
+   Cloud Exit is not in the Marketplace catalog yet, so Home Assistant first asks you to connect a GitHub account. You can also install it by hand, see below.
+
 2. Restart Home Assistant if it asks you to.
 3. Set it up. There is nothing to fill in:
 
