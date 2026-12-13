@@ -34,7 +34,12 @@ from homeassistant.config_entries import (
     SOURCE_ZEROCONF,
     ConfigEntry,
 )
-from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_UNAVAILABLE
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    ATTR_FRIENDLY_NAME,
+    STATE_OFF,
+    STATE_UNAVAILABLE,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -333,8 +338,9 @@ def _set_aside(
 
 def shown_name(hass: HomeAssistant, entity: er.RegistryEntry) -> str:
     """Return the name that people see."""
-    if state := hass.states.get(entity.entity_id):
-        return state.name
+    state = hass.states.get(entity.entity_id)
+    if state and (name := state.attributes.get(ATTR_FRIENDLY_NAME)):
+        return str(name)
     if name := entity.name or entity.original_name:
         return name
     device = dr.async_get(hass).async_get(entity.device_id or "")

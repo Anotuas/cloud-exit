@@ -633,6 +633,19 @@ async def test_the_commands_read_nothing_else(
     assert (await ask(client, "swap", pairs=unknown))["error"]["code"] == "problems"
 
 
+async def test_the_name_without_a_state(
+    hass: HomeAssistant, entry: MockConfigEntry, hass_ws_client, lamps
+) -> None:
+    """A state that does not give the name must not rename the lamp."""
+    hass.states.async_set("light.reading_lamp", "on", {})
+    report = await setup(hass, entry)
+    assert [o["name"] for o in report["swap"]["offers"]] == ["Reading lamp"]
+    client = await hass_ws_client(hass)
+    pairs = [pair(hass, "light.reading_lamp", "light.smart_bulb_3")]
+    await ask(client, "swap", pairs=pairs)
+    assert hass.states.get("light.reading_lamp").name == "Reading lamp"
+
+
 async def test_an_automation_may_run_once(
     hass: HomeAssistant, entry: MockConfigEntry, hass_ws_client, lamps
 ) -> None:
