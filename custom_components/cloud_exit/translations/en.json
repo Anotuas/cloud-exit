@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Cloud Exit",
+        "description": "Cloud Exit reads your devices and automations to show what depends on the cloud and which local alternatives exist. Nothing leaves your Home Assistant, and nothing is changed."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Cloud Exit is already set up."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "score": {
+        "name": "Independence score"
+      },
+      "cloud_devices": {
+        "name": "Devices relying on the cloud",
+        "unit_of_measurement": "devices"
+      },
+      "cloud_automations": {
+        "name": "Automations relying on the cloud",
+        "unit_of_measurement": "automations"
+      }
+    }
+  }
+}

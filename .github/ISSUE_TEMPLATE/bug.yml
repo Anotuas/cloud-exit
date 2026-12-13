@@ -1,0 +1,21 @@
+name: Report a problem
+description: Something is wrong, or a device is counted the wrong way
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: In Settings, Devices & services, Cloud Exit, select Download diagnostics. The file holds no device name.
+  - type: input
+    id: version
+    attributes:
+      label: Versions of Home Assistant and Cloud Exit
+    validations:
+      required: true

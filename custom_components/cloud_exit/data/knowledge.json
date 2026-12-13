@@ -1,0 +1,2058 @@
+{
+  "schema": 1,
+  "updated": "2026-12-13",
+  "ignored": [
+    "adaptive_lighting",
+    "ai_automation_suggester",
+    "alarmo",
+    "alert",
+    "alexa",
+    "analytics",
+    "anniversaries",
+    "auth_oidc",
+    "auto_backup",
+    "average",
+    "battery_notes",
+    "bermuda",
+    "better_thermostat",
+    "blueprint_studio",
+    "bluetooth",
+    "bluetooth_le_tracker",
+    "browser",
+    "browser_mod",
+    "bubble_card_tools",
+    "chime_tts",
+    "climate_group_helper",
+    "cloud",
+    "cloud_exit",
+    "color_extractor",
+    "command_line",
+    "config_editor",
+    "cpuspeed",
+    "custom_icons",
+    "demo",
+    "dwains_dashboard",
+    "edge_tts",
+    "emulated_hue",
+    "emulated_roku",
+    "extended_openai_conversation",
+    "fail2ban",
+    "ffmpeg_motion",
+    "ffmpeg_noise",
+    "file",
+    "filesize",
+    "folder_watcher",
+    "fontawesome",
+    "google_assistant",
+    "graphite",
+    "ha_housekeeper",
+    "ha_mcp_tools",
+    "ha_washdata",
+    "hacs",
+    "hassio",
+    "holiday",
+    "homekit",
+    "import_statistics",
+    "influxdb",
+    "ingress",
+    "intent_script",
+    "ios",
+    "iperf3",
+    "iphonedetect",
+    "jewish_calendar",
+    "keymaster",
+    "llmvision",
+    "local_calendar",
+    "local_file",
+    "local_ip",
+    "local_todo",
+    "locative",
+    "manual_mqtt",
+    "mass_queue",
+    "material_symbols",
+    "mcp",
+    "media_extractor",
+    "mobile_app",
+    "mqtt_eventstream",
+    "mqtt_room",
+    "mqtt_statestream",
+    "multiscrape",
+    "network_scanner",
+    "nmap_tracker",
+    "nodered",
+    "plant",
+    "powercalc",
+    "presence_simulation",
+    "private_ble_device",
+    "profiler",
+    "prometheus",
+    "proximity",
+    "proxy",
+    "push",
+    "pyscript",
+    "python_script",
+    "remote_homeassistant",
+    "rest_command",
+    "rhasspy",
+    "rpi_power",
+    "rss_feed_template",
+    "scheduler",
+    "shell_command",
+    "shopping_list",
+    "smart_irrigation",
+    "spook",
+    "sql",
+    "supervisord",
+    "switch_manager",
+    "syslog",
+    "systemmonitor",
+    "thermal_comfort",
+    "traccar_server",
+    "ui_lovelace_minimalist",
+    "uix",
+    "versatile_thermostat",
+    "version",
+    "watchman",
+    "webrtc",
+    "yandex_smart_home",
+    "zha_toolkit",
+    "zodiac"
+  ],
+  "online_by_nature": [
+    "abrp",
+    "afvalbeheer",
+    "afvalinfo",
+    "afvalwijzer",
+    "alpha_vantage",
+    "amazon_polly",
+    "apprise",
+    "aprs",
+    "audiconnect",
+    "aws",
+    "baidu",
+    "bavariandata",
+    "bemfa",
+    "blitzortung",
+    "blockchain",
+    "bureau_of_meteorology",
+    "byd_vehicle",
+    "cardata",
+    "citybikes",
+    "clickatell",
+    "clicksend",
+    "clicksend_tts",
+    "comed_hourly_pricing",
+    "cupra_eu_data_act",
+    "currencylayer",
+    "delijn",
+    "dialogflow",
+    "dwd",
+    "dwd_pollenflug",
+    "dwd_weather",
+    "energidataservice",
+    "entsoe",
+    "epex_spot",
+    "f1_sensor",
+    "facebook",
+    "feedparser",
+    "flightradar24",
+    "fordpass",
+    "free_mobile",
+    "freedns",
+    "fuelprices_dk",
+    "garmin_connect",
+    "geo_rss_events",
+    "geofency",
+    "gismeteo",
+    "google_home",
+    "google_maps",
+    "google_pubsub",
+    "gpslogger",
+    "helios_forecast",
+    "hildebrandglow_dcc",
+    "icloud",
+    "icloud3",
+    "ics_calendar",
+    "ifttt",
+    "irish_rail_transport",
+    "ituran",
+    "joaoapps_join",
+    "kia_uvo",
+    "kleenex_pollenradar",
+    "knmi",
+    "life360",
+    "llamalab_automate",
+    "luftdaten",
+    "mail_and_packages",
+    "matrix",
+    "mbapi2020",
+    "mg_saic",
+    "minio",
+    "mvglive",
+    "myskoda",
+    "neerslag",
+    "nilu",
+    "nissan_leaf",
+    "no_ip",
+    "noaa_tides",
+    "nordpool",
+    "notify_events",
+    "nsw_fuel_station",
+    "nws_alerts",
+    "octopus_energy",
+    "ohmconnect",
+    "ookla_speedtest",
+    "open_meteo_solar_forecast",
+    "openerz",
+    "openplantbook",
+    "paj_gps",
+    "pirateweather",
+    "places",
+    "playstation_network",
+    "pocketcasts",
+    "polestar_api",
+    "pushsafer",
+    "pvoutput",
+    "reddit",
+    "renault",
+    "rmvtransport",
+    "route53",
+    "rtetempo",
+    "scrape",
+    "sendgrid",
+    "shodan",
+    "signal_messenger",
+    "skoda",
+    "smart_meter_texas",
+    "solcast_solar",
+    "spotcast",
+    "spotifyplus",
+    "starline",
+    "starlingbank",
+    "stellantis_vehicles",
+    "subaru",
+    "swiss_hydrological_data",
+    "synology_chat",
+    "tailscale",
+    "tarif_edf",
+    "teamtracker",
+    "telegram",
+    "tesla_custom",
+    "tesla_fleet",
+    "teslemetry",
+    "tessie",
+    "thethingsnetwork",
+    "thethingsnetwork_lorawan",
+    "thingspeak",
+    "tile",
+    "toyota",
+    "traccar",
+    "tractive",
+    "transport_nsw",
+    "triggercmd",
+    "trmnl",
+    "twilio_call",
+    "twilio_sms",
+    "twitter",
+    "uk_transport",
+    "vag_connect",
+    "vasttrafik",
+    "voicerss",
+    "volvo",
+    "waste_collection_schedule",
+    "withings",
+    "worldtidesinfo",
+    "wundergroundpws",
+    "xbox",
+    "xmpp",
+    "yahoofinance",
+    "yandextts",
+    "zonneplan_one"
+  ],
+  "online_categories": [
+    "ai_voice.ai_models",
+    "ai_voice.image_recognition",
+    "ai_voice.speech",
+    "computers_network",
+    "diy_makers.web_data_connectors",
+    "energy.energy_prices",
+    "finance",
+    "local_services",
+    "media_entertainment.gaming",
+    "media_entertainment.music_radio_services",
+    "messaging_notifications",
+    "news_social_media",
+    "presence_location",
+    "productivity_information",
+    "vehicles_transport",
+    "weather_alerts"
+  ],
+  "entry_rules": {
+    "overkiz": {
+      "key": "api_type",
+      "equals": "local",
+      "then": "local",
+      "else": "cloud"
+    },
+    "ecovacs": {
+      "key": "override_rest_url",
+      "present": true,
+      "then": "local",
+      "else": "cloud"
+    },
+    "mill": {
+      "key": "connection_type",
+      "equals": "Local",
+      "then": "local",
+      "else": "cloud"
+    },
+    "adax": {
+      "key": "connection_type",
+      "equals": "Local",
+      "then": "local",
+      "else": "cloud"
+    },
+    "awair": {
+      "key": "host",
+      "present": true,
+      "then": "local",
+      "else": "cloud"
+    }
+  },
+  "alternatives": {
+    "homekit": {
+      "name": "HomeKit Device",
+      "type": "core",
+      "domain": "homekit_controller",
+      "url": "https://www.home-assistant.io/integrations/homekit_controller/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Remove the device from Apple Home if it is paired there, then add it in Home Assistant with its HomeKit code.",
+        "fr": "Retirez l'appareil d'Apple Maison s'il y est associé, puis ajoutez-le dans Home Assistant avec son code HomeKit."
+      },
+      "limits": {
+        "en": "Only models that support HomeKit. Some vendor features are not exposed.",
+        "fr": "Seulement les modèles compatibles HomeKit. Certaines fonctions de la marque ne sont pas exposées."
+      }
+    },
+    "matter": {
+      "name": "Matter",
+      "type": "core",
+      "domain": "matter",
+      "url": "https://www.home-assistant.io/integrations/matter/",
+      "effort": 1,
+      "needs": [
+        "matter"
+      ],
+      "setup": {
+        "en": "Share the device from the vendor app with a Matter code, then add it in Home Assistant.",
+        "fr": "Partagez l'appareil depuis l'application de la marque avec un code Matter, puis ajoutez-le dans Home Assistant."
+      },
+      "limits": {
+        "en": "Only models that support Matter. Thread models also need a border router.",
+        "fr": "Seulement les modèles compatibles Matter. Les modèles Thread demandent aussi un routeur de bordure."
+      }
+    },
+    "yalexs_ble": {
+      "name": "Yale Access Bluetooth",
+      "type": "core",
+      "domain": "yalexs_ble",
+      "url": "https://www.home-assistant.io/integrations/yalexs_ble/",
+      "effort": 1,
+      "needs": [
+        "bluetooth"
+      ],
+      "setup": {
+        "en": "Keep the cloud integration to fetch the offline key, then control the lock over Bluetooth.",
+        "fr": "Gardez l'intégration cloud pour récupérer la clé hors ligne, puis pilotez la serrure en Bluetooth."
+      },
+      "limits": {
+        "en": "Works with many Yale locks and some August locks. Check the supported list.",
+        "fr": "Fonctionne avec beaucoup de serrures Yale et certaines August. Vérifiez la liste des modèles."
+      }
+    },
+    "switchbot_ble": {
+      "name": "SwitchBot Bluetooth",
+      "type": "core",
+      "domain": "switchbot",
+      "url": "https://www.home-assistant.io/integrations/switchbot/",
+      "effort": 1,
+      "needs": [
+        "bluetooth"
+      ],
+      "setup": {
+        "en": "Add the devices over Bluetooth. No SwitchBot hub is needed.",
+        "fr": "Ajoutez les appareils en Bluetooth. Aucun hub SwitchBot n'est nécessaire."
+      },
+      "limits": {
+        "en": "Devices must be in range of Home Assistant or of a Bluetooth proxy.",
+        "fr": "Les appareils doivent être à portée de Home Assistant ou d'un relais Bluetooth."
+      }
+    },
+    "airthings_ble": {
+      "name": "Airthings BLE",
+      "type": "core",
+      "domain": "airthings_ble",
+      "url": "https://www.home-assistant.io/integrations/airthings_ble/",
+      "effort": 1,
+      "needs": [
+        "bluetooth"
+      ],
+      "setup": {
+        "en": "Switch the device from SmartLink to Bluetooth in the Airthings app, then add it.",
+        "fr": "Passez l'appareil de SmartLink à Bluetooth dans l'application Airthings, puis ajoutez-le."
+      },
+      "limits": {
+        "en": "One Bluetooth reader in range per device.",
+        "fr": "Il faut un récepteur Bluetooth à portée de chaque appareil."
+      }
+    },
+    "automower_ble": {
+      "name": "Husqvarna Automower BLE",
+      "type": "core",
+      "domain": "husqvarna_automower_ble",
+      "url": "https://www.home-assistant.io/integrations/husqvarna_automower_ble/",
+      "effort": 1,
+      "needs": [
+        "bluetooth"
+      ],
+      "setup": {
+        "en": "Put the mower in pairing mode and add it over Bluetooth.",
+        "fr": "Mettez le robot en mode association et ajoutez-le en Bluetooth."
+      },
+      "limits": {
+        "en": "The mower must come within Bluetooth range. Pairing can take several tries.",
+        "fr": "Le robot doit passer à portée Bluetooth. L'association peut demander plusieurs essais."
+      }
+    },
+    "gardena_ble": {
+      "name": "Gardena Bluetooth",
+      "type": "core",
+      "domain": "gardena_bluetooth",
+      "url": "https://www.home-assistant.io/integrations/gardena_bluetooth/",
+      "effort": 1,
+      "needs": [
+        "bluetooth"
+      ],
+      "setup": {
+        "en": "Add Bluetooth valves and sensors directly.",
+        "fr": "Ajoutez directement les vannes et capteurs Bluetooth."
+      },
+      "limits": {
+        "en": "Only the Bluetooth range, not devices that rely on the smart gateway.",
+        "fr": "Seulement la gamme Bluetooth, pas les appareils liés à la passerelle smart."
+      }
+    },
+    "nibe": {
+      "name": "Nibe Heat Pump",
+      "type": "core",
+      "domain": "nibe_heatpump",
+      "url": "https://www.home-assistant.io/integrations/nibe_heatpump/",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Connect over Modbus, or through an RS485 adapter running NibeGw.",
+        "fr": "Connexion en Modbus, ou par un adaptateur RS485 avec NibeGw."
+      },
+      "limits": {
+        "en": "Depends on the heat pump model.",
+        "fr": "Dépend du modèle de pompe à chaleur."
+      }
+    },
+    "daikin": {
+      "name": "Daikin AC",
+      "type": "core",
+      "domain": "daikin",
+      "url": "https://www.home-assistant.io/integrations/daikin/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Add the unit by its IP address.",
+        "fr": "Ajoutez l'unité par son adresse IP."
+      },
+      "limits": {
+        "en": "Only some Wi-Fi adapters (BRP069A, BRP072, BRP084C on firmware 2.8.0 and more). Recent ONECTA adapters may be cloud only.",
+        "fr": "Seulement certains adaptateurs Wi-Fi (BRP069A, BRP072, BRP084C en firmware 2.8.0, entre autres). Les adaptateurs ONECTA récents peuvent dépendre du cloud."
+      }
+    },
+    "samsungtv": {
+      "name": "Samsung Smart TV",
+      "type": "core",
+      "domain": "samsungtv",
+      "url": "https://www.home-assistant.io/integrations/samsungtv/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Add the TV by its IP address and accept the prompt on screen.",
+        "fr": "Ajoutez la télé par son adresse IP et acceptez la demande à l'écran."
+      },
+      "limits": {
+        "en": "TVs only.",
+        "fr": "Téléviseurs uniquement."
+      }
+    },
+    "govee_light_local": {
+      "name": "Govee lights local",
+      "type": "core",
+      "domain": "govee_light_local",
+      "url": "https://www.home-assistant.io/integrations/govee_light_local/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Turn on LAN control for each light in the Govee app, then add the integration.",
+        "fr": "Activez le contrôle LAN de chaque lampe dans l'application Govee, puis ajoutez l'intégration."
+      },
+      "limits": {
+        "en": "Only lights that offer LAN control.",
+        "fr": "Seulement les lampes qui proposent le contrôle LAN."
+      }
+    },
+    "goodwe": {
+      "name": "GoodWe Inverter",
+      "type": "core",
+      "domain": "goodwe",
+      "url": "https://www.home-assistant.io/integrations/goodwe/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Add the inverter by its IP address.",
+        "fr": "Ajoutez l'onduleur par son adresse IP."
+      },
+      "limits": {
+        "en": "The inverter must be reachable on your network.",
+        "fr": "L'onduleur doit être joignable sur votre réseau."
+      }
+    },
+    "overkiz_local": {
+      "name": {
+        "en": "Overkiz local API",
+        "fr": "API locale Overkiz"
+      },
+      "type": "core",
+      "domain": "overkiz",
+      "url": "https://www.home-assistant.io/integrations/overkiz/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Turn on developer mode on the gateway, then add it again and choose the local API.",
+        "fr": "Activez le mode développeur de la passerelle, puis ajoutez-la de nouveau en choisissant l'API locale."
+      },
+      "limits": {
+        "en": "Somfy TaHoma and Connexoon gateways only, not Atlantic, Sauter or Thermor Cozytouch. Scenarios and climate entities stay in the cloud.",
+        "fr": "Passerelles Somfy TaHoma et Connexoon uniquement, pas Cozytouch (Atlantic, Sauter, Thermor). Les scénarios et le chauffage restent dans le cloud."
+      }
+    },
+    "ecowitt": {
+      "name": "Ecowitt",
+      "type": "core",
+      "domain": "ecowitt",
+      "url": "https://www.home-assistant.io/integrations/ecowitt/",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Point the station to Home Assistant in its custom server settings.",
+        "fr": "Dirigez la station vers Home Assistant dans ses réglages de serveur personnalisé."
+      },
+      "limits": {
+        "en": "For Ecowitt stations and compatible models.",
+        "fr": "Pour les stations Ecowitt et les modèles compatibles."
+      }
+    },
+    "powerwall": {
+      "name": "Tesla Powerwall",
+      "type": "core",
+      "domain": "powerwall",
+      "url": "https://www.home-assistant.io/integrations/powerwall/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Add the Backup Gateway by its IP address.",
+        "fr": "Ajoutez la Backup Gateway par son adresse IP."
+      },
+      "limits": {
+        "en": "Home battery only, not the car.",
+        "fr": "Batterie domestique uniquement, pas la voiture."
+      }
+    },
+    "tuya_local": {
+      "name": "Tuya Local",
+      "type": "hacs",
+      "domain": "tuya_local",
+      "repo": "make-all/tuya-local",
+      "url": "https://github.com/make-all/tuya-local",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Sign in once with the Smart Life app to fetch each device's local key. Control then stays on your network.",
+        "fr": "Connectez-vous une fois avec l'application Smart Life pour récupérer la clé locale de chaque appareil. Le pilotage reste ensuite sur votre réseau."
+      },
+      "limits": {
+        "en": "The key changes if you pair the device again in the app.",
+        "fr": "La clé change si vous associez de nouveau l'appareil dans l'application."
+      }
+    },
+    "localtuya": {
+      "name": "LocalTuya (xZetsubou fork)",
+      "type": "hacs",
+      "domain": "localtuya",
+      "repo": "xZetsubou/hass-localtuya",
+      "url": "https://github.com/xZetsubou/hass-localtuya",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Same principle as Tuya Local, with manual mapping for devices that have no profile yet.",
+        "fr": "Même principe que Tuya Local, avec un réglage manuel pour les appareils sans profil."
+      },
+      "limits": {
+        "en": "More manual setup.",
+        "fr": "Configuration plus manuelle."
+      }
+    },
+    "localthings": {
+      "name": "LocalThings",
+      "type": "hacs",
+      "domain": "localthings",
+      "repo": "mbillow/localthings",
+      "url": "https://github.com/mbillow/localthings",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Enter the appliance's IP address. No cloud account is needed for most appliances.",
+        "fr": "Saisissez l'adresse IP de l'appareil. La plupart ne demandent aucun compte cloud."
+      },
+      "limits": {
+        "en": "Samsung appliances only. Zigbee and Z-Wave devices on a SmartThings hub need another route.",
+        "fr": "Électroménager Samsung uniquement. Les appareils Zigbee et Z-Wave d'un hub SmartThings demandent une autre solution."
+      }
+    },
+    "homeconnect_local": {
+      "name": "Home Connect Local",
+      "type": "hacs",
+      "domain": "homeconnect_ws",
+      "repo": "chris-mc1/homeconnect_local_hass",
+      "url": "https://github.com/chris-mc1/homeconnect_local_hass",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Download your appliance profiles once with your Home Connect account, then upload the file.",
+        "fr": "Téléchargez une fois les profils de vos appareils avec votre compte Home Connect, puis importez le fichier."
+      },
+      "limits": {
+        "en": "The appliance must first be set up in the Home Connect app.",
+        "fr": "L'appareil doit d'abord être configuré dans l'application Home Connect."
+      }
+    },
+    "miele_lan": {
+      "name": "Miele@LAN",
+      "type": "hacs",
+      "domain": "miele_lan",
+      "repo": "tiehfood/ha-miele-at-lan",
+      "url": "https://github.com/tiehfood/ha-miele-at-lan",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Sign in once with your Miele account to fetch the household key. Everything then stays local.",
+        "fr": "Connectez-vous une fois à votre compte Miele pour récupérer la clé du foyer. Tout reste ensuite en local."
+      },
+      "limits": {
+        "en": "Young project. Check the supported appliances.",
+        "fr": "Projet jeune. Vérifiez les appareils pris en charge."
+      }
+    },
+    "tibber_local": {
+      "name": "Tibber Pulse Local",
+      "type": "hacs",
+      "domain": "tibber_local",
+      "repo": "marq24/ha-tibber-pulse-local",
+      "url": "https://github.com/marq24/ha-tibber-pulse-local",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Read the Pulse bridge directly on your network.",
+        "fr": "Lisez la passerelle Pulse directement sur votre réseau."
+      },
+      "limits": {
+        "en": "Live meter data only. Prices still come from Tibber.",
+        "fr": "Seulement les mesures du compteur. Les prix viennent toujours de Tibber."
+      }
+    },
+    "homematicip_ccu": {
+      "name": "Homematic(IP) Local for OpenCCU",
+      "type": "hacs",
+      "domain": "homematicip_local",
+      "repo": "SukramJ/homematicip_local",
+      "url": "https://github.com/SukramJ/homematicip_local",
+      "effort": 4,
+      "needs": [],
+      "setup": {
+        "en": "Move the devices to a CCU3 or OpenCCU hub, then connect it.",
+        "fr": "Transférez les appareils vers une centrale CCU3 ou OpenCCU, puis connectez-la."
+      },
+      "limits": {
+        "en": "The cloud access point cannot be used as a local hub by this integration.",
+        "fr": "Cette intégration n'utilise pas le point d'accès cloud comme centrale locale."
+      }
+    },
+    "homematicip_hcu": {
+      "name": "Homematic IP Local (HCU)",
+      "type": "hacs",
+      "domain": "hcu_integration",
+      "repo": "Ediminator/homematicip-hcu",
+      "url": "https://github.com/Ediminator/homematicip-hcu",
+      "effort": 4,
+      "needs": [],
+      "setup": {
+        "en": "Connect to a Homematic IP Home Control Unit on your network.",
+        "fr": "Connectez-vous à une Homematic IP Home Control Unit sur votre réseau."
+      },
+      "limits": {
+        "en": "Needs the HCU hub.",
+        "fr": "Nécessite la centrale HCU."
+      }
+    },
+    "solaredge_modbus": {
+      "name": "SolarEdge Modbus Multi",
+      "type": "hacs",
+      "domain": "solaredge_modbus_multi",
+      "repo": "WillCodeForCats/solaredge-modbus-multi",
+      "url": "https://github.com/WillCodeForCats/solaredge-modbus-multi",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Turn on Modbus TCP on the inverter, then add it by its IP address.",
+        "fr": "Activez Modbus TCP sur l'onduleur, puis ajoutez-le par son adresse IP."
+      },
+      "limits": {
+        "en": "Panel-level data is not included.",
+        "fr": "Les données par panneau ne sont pas incluses."
+      }
+    },
+    "growatt_modbus": {
+      "name": "Growatt Modbus",
+      "type": "hacs",
+      "domain": "growatt_modbus",
+      "repo": "0xAHA/Growatt_ModbusTCP",
+      "url": "https://github.com/0xAHA/Growatt_ModbusTCP",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Connect the inverter's Modbus port through an RS485 adapter.",
+        "fr": "Reliez le port Modbus de l'onduleur par un adaptateur RS485."
+      },
+      "limits": {
+        "en": "Check that your inverter model is listed.",
+        "fr": "Vérifiez que votre modèle d'onduleur est listé."
+      }
+    },
+    "solax_modbus": {
+      "name": "SolaX Modbus",
+      "type": "hacs",
+      "domain": "solax_modbus",
+      "repo": "wills106/homeassistant-solax-modbus",
+      "url": "https://github.com/wills106/homeassistant-solax-modbus",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Connect the inverter over Modbus TCP or RS485.",
+        "fr": "Reliez l'onduleur en Modbus TCP ou RS485."
+      },
+      "limits": {
+        "en": "Supports some AlphaESS, Growatt, Solis and other models, not only SolaX.",
+        "fr": "Prend en charge certains modèles AlphaESS, Growatt, Solis et autres, pas seulement SolaX."
+      }
+    },
+    "huawei_solar": {
+      "name": "Huawei Solar",
+      "type": "hacs",
+      "domain": "huawei_solar",
+      "repo": "wlcrs/huawei_solar",
+      "url": "https://github.com/wlcrs/huawei_solar",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Connect to the inverter or its dongle over Modbus.",
+        "fr": "Connectez-vous à l'onduleur ou à son dongle en Modbus."
+      },
+      "limits": {
+        "en": "Modbus access must be allowed on the inverter.",
+        "fr": "L'accès Modbus doit être autorisé sur l'onduleur."
+      }
+    },
+    "foxess_modbus": {
+      "name": "FoxESS Modbus",
+      "type": "hacs",
+      "domain": "foxess_modbus",
+      "repo": "nathanmarlor/foxess_modbus",
+      "url": "https://github.com/nathanmarlor/foxess_modbus",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Connect the inverter over LAN or an RS485 adapter.",
+        "fr": "Reliez l'onduleur par le réseau ou un adaptateur RS485."
+      },
+      "limits": {
+        "en": "Check that your inverter model is listed.",
+        "fr": "Vérifiez que votre modèle d'onduleur est listé."
+      }
+    },
+    "ocpp": {
+      "name": "OCPP",
+      "type": "hacs",
+      "domain": "ocpp",
+      "repo": "lbbrhzn/ocpp",
+      "url": "https://github.com/lbbrhzn/ocpp",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Point the charger to Home Assistant as its OCPP server.",
+        "fr": "Déclarez Home Assistant comme serveur OCPP de la borne."
+      },
+      "limits": {
+        "en": "Only chargers that accept a custom OCPP server.",
+        "fr": "Seulement les bornes qui acceptent un serveur OCPP personnalisé."
+      }
+    },
+    "awnet_local": {
+      "name": "Ambient Weather Local",
+      "type": "hacs",
+      "domain": "awnet_local",
+      "repo": "tlskinneriv/awnet_local",
+      "url": "https://github.com/tlskinneriv/awnet_local",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Set the station's custom server to Home Assistant.",
+        "fr": "Réglez le serveur personnalisé de la station sur Home Assistant."
+      },
+      "limits": {
+        "en": "One station only, firmware 4.2.8 or later.",
+        "fr": "Une seule station, firmware 4.2.8 ou plus récent."
+      }
+    },
+    "ramses": {
+      "name": "RAMSES RF",
+      "type": "hacs",
+      "domain": "ramses_cc",
+      "repo": "ramses-rf/ramses_cc",
+      "url": "https://github.com/ramses-rf/ramses_cc",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Listen to the evohome radio with a compatible USB stick.",
+        "fr": "Écoutez la radio evohome avec une clé USB compatible."
+      },
+      "limits": {
+        "en": "Needs a dedicated 868 MHz radio stick.",
+        "fr": "Nécessite une clé radio 868 MHz dédiée."
+      }
+    },
+    "cync_lan": {
+      "name": "Cync LAN",
+      "type": "hacs",
+      "domain": "cync_lan",
+      "repo": "Proxy-alt/cync-lan",
+      "url": "https://github.com/Proxy-alt/cync-lan",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Redirect the Cync hostnames to Home Assistant in your router or local DNS.",
+        "fr": "Redirigez les noms de domaine Cync vers Home Assistant dans votre routeur ou DNS local."
+      },
+      "limits": {
+        "en": "Nothing connects without the DNS redirection.",
+        "fr": "Rien ne se connecte sans la redirection DNS."
+      }
+    },
+    "gardena_local": {
+      "name": "GARDENA smart local API (preview)",
+      "type": "hacs",
+      "domain": "gardena_smart_local_preview",
+      "repo": "cloudless-garden/ha-gardena-smart-local-preview",
+      "url": "https://github.com/cloudless-garden/ha-gardena-smart-local-preview",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Turn on the WebSocket service in the gateway's web page.",
+        "fr": "Activez le service WebSocket dans la page web de la passerelle."
+      },
+      "limits": {
+        "en": "Preview: the gateway feature is still experimental.",
+        "fr": "Version préliminaire : la fonction est encore expérimentale sur la passerelle."
+      }
+    },
+    "tesla_ble": {
+      "name": "Tesla BLE",
+      "type": "hacs",
+      "domain": "tesla_ble",
+      "repo": "yoziru/ha-tesla-ble",
+      "url": "https://github.com/yoziru/ha-tesla-ble",
+      "effort": 2,
+      "needs": [
+        "bluetooth"
+      ],
+      "setup": {
+        "en": "Pair Home Assistant with the car over Bluetooth.",
+        "fr": "Associez Home Assistant à la voiture en Bluetooth."
+      },
+      "limits": {
+        "en": "Only when the car is in Bluetooth range.",
+        "fr": "Seulement quand la voiture est à portée Bluetooth."
+      }
+    },
+    "meross_lan": {
+      "name": "Meross LAN",
+      "type": "hacs",
+      "domain": "meross_lan",
+      "repo": "krahabb/meross_lan",
+      "url": "https://github.com/krahabb/meross_lan",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Talks to Meross devices over HTTP on your network. The app can keep working.",
+        "fr": "Dialogue avec les appareils Meross en HTTP sur votre réseau. L'application peut continuer à fonctionner."
+      },
+      "limits": {
+        "en": "Can also use the cloud: choose the local protocol.",
+        "fr": "Peut aussi passer par le cloud : choisissez le protocole local."
+      }
+    },
+    "midea_lan": {
+      "name": "Midea AC LAN",
+      "type": "hacs",
+      "domain": "midea_ac_lan",
+      "repo": "wuwentao/midea_ac_lan",
+      "url": "https://github.com/wuwentao/midea_ac_lan",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Discover the appliances on your network from Home Assistant.",
+        "fr": "Détectez les appareils de votre réseau depuis Home Assistant."
+      },
+      "limits": {
+        "en": "Some appliances only work through the cloud.",
+        "fr": "Certains appareils ne fonctionnent que par le cloud."
+      }
+    },
+    "ecoflow_ble": {
+      "name": "EcoFlow BLE",
+      "type": "hacs",
+      "domain": "ef_ble",
+      "repo": "rabits/ha-ef-ble",
+      "url": "https://github.com/rabits/ha-ef-ble",
+      "effort": 2,
+      "needs": [
+        "bluetooth"
+      ],
+      "setup": {
+        "en": "Control the power station over Bluetooth.",
+        "fr": "Pilotez la station en Bluetooth."
+      },
+      "limits": {
+        "en": "Check the supported models.",
+        "fr": "Vérifiez les modèles pris en charge."
+      }
+    },
+    "anker_modbus": {
+      "name": {
+        "en": "Anker Solix (official, local)",
+        "fr": "Anker Solix (officiel, local)"
+      },
+      "type": "hacs",
+      "domain": "anker_solix_official",
+      "repo": "anker-charging/ha-anker-solix-official",
+      "url": "https://github.com/anker-charging/ha-anker-solix-official",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Connects over Modbus TCP on your network.",
+        "fr": "Se connecte en Modbus TCP sur votre réseau."
+      },
+      "limits": {
+        "en": "Selected products and firmware versions only.",
+        "fr": "Seulement certains produits et versions de firmware."
+      }
+    },
+    "dahua": {
+      "name": "Dahua",
+      "type": "hacs",
+      "domain": "dahua",
+      "repo": "rroller/dahua",
+      "url": "https://github.com/rroller/dahua",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Add the camera by its IP address with its local account.",
+        "fr": "Ajoutez la caméra par son adresse IP avec son compte local."
+      },
+      "limits": {
+        "en": "The camera must expose a local account.",
+        "fr": "La caméra doit proposer un compte local."
+      }
+    },
+    "hikvision": {
+      "name": "Hikvision Next",
+      "type": "hacs",
+      "domain": "hikvision_next",
+      "repo": "maciej-or/hikvision_next",
+      "url": "https://github.com/maciej-or/hikvision_next",
+      "effort": 2,
+      "needs": [],
+      "setup": {
+        "en": "Add the recorder or camera by its IP address.",
+        "fr": "Ajoutez l'enregistreur ou la caméra par son adresse IP."
+      },
+      "limits": {
+        "en": "Needs the device's local account.",
+        "fr": "Nécessite le compte local de l'appareil."
+      }
+    },
+    "rethink": {
+      "name": "rethink",
+      "type": "server",
+      "url": "https://github.com/anszom/rethink",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Run a local server that stands in for LG's cloud, then set the appliance up on it.",
+        "fr": "Faites tourner un serveur local qui remplace le cloud de LG, puis configurez l'appareil dessus."
+      },
+      "limits": {
+        "en": "Only some appliances are translated. Read the supported list first.",
+        "fr": "Seuls certains appareils sont traduits. Lisez d'abord la liste."
+      },
+      "repo": "anszom/rethink"
+    },
+    "bumper": {
+      "name": "Bumper",
+      "type": "server",
+      "url": "https://github.com/MVladislav/bumper",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Run Bumper at home, then choose the self-hosted option in the Ecovacs integration.",
+        "fr": "Hébergez Bumper chez vous, puis choisissez l'option auto-hébergée de l'intégration Ecovacs."
+      },
+      "limits": {
+        "en": "Needs DNS redirection. Not every model works.",
+        "fr": "Demande une redirection DNS. Tous les modèles ne fonctionnent pas."
+      },
+      "repo": "MVladislav/bumper"
+    },
+    "roborock_server": {
+      "name": "Roborock Local Server",
+      "type": "server",
+      "url": "https://github.com/Python-roborock/local_roborock_server",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Run the server at home and redirect DNS, so maps stay local too.",
+        "fr": "Hébergez le serveur chez vous et redirigez le DNS : les cartes restent aussi en local."
+      },
+      "limits": {
+        "en": "Needs DNS redirection and a first pairing step.",
+        "fr": "Demande une redirection DNS et une première association."
+      },
+      "repo": "Python-roborock/local_roborock_server"
+    },
+    "pethub": {
+      "name": "Pet Hub Local",
+      "type": "server",
+      "url": "https://github.com/PetHubLocal/pethublocal",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Redirect the hub to a local server with your DNS.",
+        "fr": "Redirigez le hub vers un serveur local avec votre DNS."
+      },
+      "limits": {
+        "en": "Little activity since late 2025.",
+        "fr": "Peu d'activité depuis fin 2025."
+      },
+      "repo": "PetHubLocal/pethublocal"
+    },
+    "ecowitt2mqtt": {
+      "name": "ecowitt2mqtt",
+      "type": "server",
+      "url": "https://github.com/bachya/ecowitt2mqtt",
+      "effort": 2,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Receive the station's data at home and publish it over MQTT.",
+        "fr": "Recevez les données de la station chez vous et publiez-les en MQTT."
+      },
+      "limits": null,
+      "repo": "bachya/ecowitt2mqtt"
+    },
+    "grott": {
+      "name": "Grott",
+      "type": "server",
+      "url": "https://github.com/johanmeijer/grott",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Intercept the data the inverter sends to Growatt.",
+        "fr": "Interceptez les données que l'onduleur envoie à Growatt."
+      },
+      "limits": {
+        "en": "No release since mid-2025.",
+        "fr": "Pas de nouveauté depuis mi-2025."
+      },
+      "repo": "johanmeijer/grott"
+    },
+    "ebusd": {
+      "name": "ebusd",
+      "type": "server",
+      "url": "https://github.com/john30/ebusd",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Connect an eBUS adapter to the boiler and run the service.",
+        "fr": "Branchez un adaptateur eBUS sur la chaudière et lancez le service."
+      },
+      "limits": {
+        "en": "Needs an adapter and wiring.",
+        "fr": "Nécessite un adaptateur et du câblage."
+      },
+      "repo": "john30/ebusd"
+    },
+    "open3e": {
+      "name": "open3e",
+      "type": "server",
+      "url": "https://github.com/open3e/open3e",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Connect to the boiler or heat pump over CAN or DoIP.",
+        "fr": "Connectez-vous à la chaudière ou à la pompe à chaleur en CAN ou DoIP."
+      },
+      "limits": {
+        "en": "For Viessmann E3 devices.",
+        "fr": "Pour les appareils Viessmann E3."
+      },
+      "repo": "open3e/open3e"
+    },
+    "optolink": {
+      "name": "Optolink Splitter",
+      "type": "server",
+      "url": "https://github.com/philippoo66/optolink-splitter",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Read the boiler through its optical port.",
+        "fr": "Lisez la chaudière par son port optique."
+      },
+      "limits": {
+        "en": "For Viessmann devices with an Optolink port. Needs an adapter.",
+        "fr": "Pour les appareils Viessmann avec port Optolink. Nécessite un adaptateur."
+      },
+      "repo": "philippoo66/optolink-splitter"
+    },
+    "wallbox_mqtt": {
+      "name": "Wallbox MQTT Bridge",
+      "type": "firmware",
+      "url": "https://github.com/jagheterfredrik/wallbox-mqtt-bridge",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Root the charger, then install the bridge on it.",
+        "fr": "Débloquez la borne (root), puis installez-y la passerelle."
+      },
+      "limits": {
+        "en": "Pulsar Plus and Copper SB. Modifies the charger's software.",
+        "fr": "Pulsar Plus et Copper SB. Modifie le logiciel de la borne."
+      },
+      "repo": "jagheterfredrik/wallbox-mqtt-bridge"
+    },
+    "openbeken": {
+      "name": "OpenBeken",
+      "type": "firmware",
+      "url": "https://github.com/openshwprojects/OpenBK7231T_App",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Replace the firmware of the Wi-Fi chip.",
+        "fr": "Remplacez le firmware de la puce Wi-Fi."
+      },
+      "limits": {
+        "en": "Check the chip first. Often requires opening the device.",
+        "fr": "Vérifiez d'abord la puce. Il faut souvent ouvrir l'appareil."
+      },
+      "repo": "openshwprojects/OpenBK7231T_App"
+    },
+    "cloudcutter": {
+      "name": "tuya-cloudcutter",
+      "type": "firmware",
+      "url": "https://github.com/tuya-cloudcutter/tuya-cloudcutter",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Disconnect compatible Tuya devices from the cloud over Wi-Fi.",
+        "fr": "Détachez du cloud les appareils Tuya compatibles, en Wi-Fi."
+      },
+      "limits": {
+        "en": "Recent firmware versions may be patched.",
+        "fr": "Les firmwares récents peuvent être corrigés."
+      },
+      "repo": "tuya-cloudcutter/tuya-cloudcutter"
+    },
+    "echo_dot_assist": {
+      "name": "echo-dot-assist",
+      "type": "firmware",
+      "url": "https://github.com/Gamer92000/echo-dot-assist",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Turn an old Echo into a local voice satellite.",
+        "fr": "Transformez un ancien Echo en satellite vocal local."
+      },
+      "limits": {
+        "en": "Echo Dot 2, Echo Dot 3 and Echo 2 only. Can brick the device.",
+        "fr": "Echo Dot 2, Echo Dot 3 et Echo 2 uniquement. Peut rendre l'appareil inutilisable."
+      },
+      "repo": "Gamer92000/echo-dot-assist"
+    },
+    "nolongerevil": {
+      "name": "No Longer Evil",
+      "type": "firmware",
+      "url": "https://github.com/codykociemba/NoLongerEvil-Thermostat",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Flash the thermostat and choose the self-hosted Home Assistant option.",
+        "fr": "Flashez le thermostat et choisissez l'option auto-hébergée Home Assistant."
+      },
+      "limits": {
+        "en": "Nest Learning Thermostat 1st and 2nd gen only.",
+        "fr": "Nest Learning Thermostat de 1re et 2e génération uniquement."
+      },
+      "repo": "codykociemba/NoLongerEvil-Thermostat"
+    },
+    "valetudo": {
+      "name": "Valetudo",
+      "type": "firmware",
+      "url": "https://github.com/Hypfer/Valetudo",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Root the vacuum and install Valetudo on it.",
+        "fr": "Débloquez le robot (root) et installez-y Valetudo."
+      },
+      "limits": {
+        "en": "Supported models only. Some must be opened.",
+        "fr": "Modèles pris en charge uniquement. Certains doivent être ouverts."
+      },
+      "repo": "Hypfer/Valetudo"
+    },
+    "mitsubishi_esphome": {
+      "name": "MitsubishiCN105ESPHome",
+      "type": "firmware",
+      "url": "https://github.com/MitsubishiCN105ESPHome/MitsubishiCN105ESPHome",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "setup": {
+        "en": "Plug an ESP32 into the unit's CN105 port.",
+        "fr": "Branchez un ESP32 sur le port CN105 de l'unité."
+      },
+      "limits": {
+        "en": "Needs a small board and access to the indoor unit.",
+        "fr": "Nécessite une petite carte et un accès à l'unité intérieure."
+      },
+      "repo": "MitsubishiCN105ESPHome/MitsubishiCN105ESPHome"
+    },
+    "panasonic_esphome": {
+      "name": "esphome-panasonic-ac",
+      "type": "firmware",
+      "url": "https://github.com/DomiStyle/esphome-panasonic-ac",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "setup": {
+        "en": "Replace the Wi-Fi adapter with an ESP board.",
+        "fr": "Remplacez l'adaptateur Wi-Fi par une carte ESP."
+      },
+      "limits": {
+        "en": "Check the supported units.",
+        "fr": "Vérifiez les unités prises en charge."
+      },
+      "repo": "DomiStyle/esphome-panasonic-ac"
+    },
+    "toshiba_esphome": {
+      "name": "esphome_toshiba_suzumi",
+      "type": "firmware",
+      "url": "https://github.com/pedobry/esphome_toshiba_suzumi",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "setup": {
+        "en": "Replace the Wi-Fi adapter with an ESP board.",
+        "fr": "Remplacez l'adaptateur Wi-Fi par une carte ESP."
+      },
+      "limits": {
+        "en": "Check the supported units.",
+        "fr": "Vérifiez les unités prises en charge."
+      },
+      "repo": "pedobry/esphome_toshiba_suzumi"
+    },
+    "haier_esphome": {
+      "name": "haier-esphome",
+      "type": "firmware",
+      "url": "https://github.com/paveldn/haier-esphome",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "setup": {
+        "en": "Replace the Wi-Fi module of the air conditioner with an ESP board.",
+        "fr": "Remplacez le module Wi-Fi du climatiseur par une carte ESP."
+      },
+      "limits": {
+        "en": "Air conditioners only, not other hOn appliances.",
+        "fr": "Climatiseurs uniquement, pas les autres appareils hOn."
+      },
+      "repo": "paveldn/haier-esphome"
+    },
+    "econet_esphome": {
+      "name": "esphome-econet",
+      "type": "firmware",
+      "url": "https://github.com/esphome-econet/esphome-econet",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "setup": {
+        "en": "Connect an ESP board to the water heater or HVAC port.",
+        "fr": "Reliez une carte ESP au port du chauffe-eau ou du chauffage."
+      },
+      "limits": {
+        "en": "Rheem and compatible equipment.",
+        "fr": "Équipements Rheem et compatibles."
+      },
+      "repo": "esphome-econet/esphome-econet"
+    },
+    "ems_esp": {
+      "name": "EMS-ESP",
+      "type": "firmware",
+      "url": "https://github.com/emsesp/EMS-ESP32",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "setup": {
+        "en": "Connect an EMS gateway to the boiler.",
+        "fr": "Branchez une passerelle EMS sur la chaudière."
+      },
+      "limits": {
+        "en": "Bosch, Buderus, Nefit, Junkers, Worcester and other EMS equipment.",
+        "fr": "Équipements EMS Bosch, Buderus, Nefit, Junkers, Worcester, entre autres."
+      },
+      "repo": "emsesp/EMS-ESP32"
+    },
+    "thingino": {
+      "name": "Thingino",
+      "type": "firmware",
+      "url": "https://github.com/themactep/thingino-firmware",
+      "effort": 3,
+      "needs": [],
+      "setup": {
+        "en": "Replace the camera's firmware.",
+        "fr": "Remplacez le firmware de la caméra."
+      },
+      "limits": {
+        "en": "Cameras with an Ingenic chip only. Check your exact model.",
+        "fr": "Caméras à puce Ingenic uniquement. Vérifiez votre modèle exact."
+      },
+      "repo": "themactep/thingino-firmware"
+    },
+    "ratgdo": {
+      "name": "ratgdo",
+      "type": "firmware",
+      "url": "https://github.com/ratgdo/esphome-ratgdo",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "setup": {
+        "en": "Wire a small board to the garage door opener.",
+        "fr": "Branchez une petite carte sur le moteur de la porte de garage."
+      },
+      "limits": {
+        "en": "Needs the board and a few wires.",
+        "fr": "Nécessite la carte et quelques fils."
+      },
+      "repo": "ratgdo/esphome-ratgdo"
+    },
+    "local_camera": {
+      "name": {
+        "en": "Camera or doorbell with a local stream",
+        "fr": "Caméra ou sonnette avec flux local"
+      },
+      "type": "hardware",
+      "url": "https://www.home-assistant.io/integrations/reolink/",
+      "effort": 4,
+      "needs": [],
+      "setup": {
+        "en": "Choose a model that works on your network, such as Reolink or any ONVIF camera.",
+        "fr": "Choisissez un modèle qui fonctionne sur votre réseau, comme Reolink ou toute caméra ONVIF."
+      },
+      "limits": {
+        "en": "Battery models are often limited.",
+        "fr": "Les modèles sur batterie sont souvent limités."
+      }
+    },
+    "opensprinkler": {
+      "name": "OpenSprinkler",
+      "type": "hardware",
+      "url": "https://github.com/OpenSprinkler/OpenSprinkler-Firmware",
+      "effort": 4,
+      "needs": [],
+      "setup": {
+        "en": "Replace the controller and keep your valves.",
+        "fr": "Remplacez le programmateur et gardez vos électrovannes."
+      },
+      "limits": null,
+      "repo": "OpenSprinkler/OpenSprinkler-Firmware"
+    },
+    "zigbee_direct": {
+      "name": {
+        "en": "Pair directly over Zigbee",
+        "fr": "Association directe en Zigbee"
+      },
+      "type": "radio",
+      "url": "https://www.zigbee2mqtt.io/supported-devices/",
+      "effort": 2,
+      "needs": [
+        "zigbee"
+      ],
+      "setup": {
+        "en": "If the device is Zigbee, reset it and pair it with your own Zigbee adapter instead of the vendor hub.",
+        "fr": "Si l'appareil est Zigbee, réinitialisez-le et associez-le à votre propre clé Zigbee au lieu du hub de la marque."
+      },
+      "limits": {
+        "en": "Zigbee devices only. Needs a Zigbee adapter.",
+        "fr": "Appareils Zigbee uniquement. Nécessite une clé Zigbee."
+      }
+    },
+    "local_standard": {
+      "name": {
+        "en": "Zigbee, Z-Wave or Matter equivalent",
+        "fr": "Équivalent Zigbee, Z-Wave ou Matter"
+      },
+      "type": "hardware",
+      "url": "https://www.home-assistant.io/integrations/matter/",
+      "effort": 4,
+      "needs": [],
+      "setup": {
+        "en": "When you replace it, pick a model that uses a local standard.",
+        "fr": "Au moment de le remplacer, choisissez un modèle basé sur un standard local."
+      },
+      "limits": null
+    }
+  },
+  "integrations": {
+    "aarlo": {
+      "alternatives": [
+        "local_camera"
+      ],
+      "note": {
+        "en": "No reliable way to use these cameras without the vendor's cloud is listed yet.",
+        "fr": "Aucun moyen fiable d'utiliser ces caméras sans le cloud de la marque n'est répertorié à ce jour."
+      }
+    },
+    "abode": {
+      "alternatives": [
+        "homekit"
+      ]
+    },
+    "airthings": {
+      "alternatives": [
+        "airthings_ble"
+      ]
+    },
+    "aladdin_connect": {
+      "alternatives": [
+        "ratgdo"
+      ]
+    },
+    "alexa_devices": {
+      "alternatives": [
+        "echo_dot_assist"
+      ]
+    },
+    "alexa_media": {
+      "alternatives": [
+        "echo_dot_assist"
+      ]
+    },
+    "alphaess": {
+      "alternatives": [
+        "solax_modbus"
+      ]
+    },
+    "ambient_station": {
+      "alternatives": [
+        "awnet_local",
+        "ecowitt2mqtt",
+        "ecowitt"
+      ]
+    },
+    "anker_solix": {
+      "alternatives": [
+        "anker_modbus"
+      ]
+    },
+    "august": {
+      "alternatives": [
+        "yalexs_ble"
+      ]
+    },
+    "bhyve": {
+      "alternatives": [
+        "opensprinkler"
+      ]
+    },
+    "blink": {
+      "alternatives": [
+        "local_camera"
+      ],
+      "note": {
+        "en": "No reliable way to use these cameras without the vendor's cloud is listed yet.",
+        "fr": "Aucun moyen fiable d'utiliser ces caméras sans le cloud de la marque n'est répertorié à ce jour."
+      }
+    },
+    "bosch": {
+      "alternatives": [
+        "ems_esp"
+      ]
+    },
+    "cync": {
+      "alternatives": [
+        "cync_lan"
+      ]
+    },
+    "daikin_onecta": {
+      "alternatives": [
+        "daikin"
+      ]
+    },
+    "decora_wifi": {
+      "alternatives": [
+        "local_standard"
+      ]
+    },
+    "dreame_vacuum": {
+      "alternatives": [
+        "valetudo"
+      ]
+    },
+    "easee": {
+      "alternatives": [
+        "ocpp"
+      ]
+    },
+    "ecobee": {
+      "alternatives": [
+        "homekit"
+      ]
+    },
+    "ecoflow_cloud": {
+      "alternatives": [
+        "ecoflow_ble"
+      ]
+    },
+    "ecoflow_energy": {
+      "alternatives": [
+        "ecoflow_ble"
+      ]
+    },
+    "econet": {
+      "alternatives": [
+        "econet_esphome"
+      ]
+    },
+    "ecovacs": {
+      "alternatives": [
+        "bumper",
+        "valetudo"
+      ]
+    },
+    "evohome": {
+      "alternatives": [
+        "ramses"
+      ]
+    },
+    "ezviz": {
+      "alternatives": [
+        "local_camera"
+      ],
+      "note": {
+        "en": "Some EZVIZ cameras expose a local RTSP stream that you can turn on in the app.",
+        "fr": "Certaines caméras EZVIZ proposent un flux RTSP local, à activer dans l'application."
+      }
+    },
+    "foxess": {
+      "alternatives": [
+        "foxess_modbus"
+      ]
+    },
+    "fusion_solar": {
+      "alternatives": [
+        "huawei_solar"
+      ]
+    },
+    "fusionsolarplus": {
+      "alternatives": [
+        "huawei_solar"
+      ]
+    },
+    "gardena_smart_system": {
+      "alternatives": [
+        "gardena_local",
+        "gardena_ble"
+      ]
+    },
+    "gardena_smart_system_ng": {
+      "alternatives": [
+        "gardena_local",
+        "gardena_ble"
+      ]
+    },
+    "govee": {
+      "alternatives": [
+        "govee_light_local"
+      ]
+    },
+    "growatt_server": {
+      "alternatives": [
+        "growatt_modbus",
+        "solax_modbus",
+        "grott"
+      ]
+    },
+    "hikconnect": {
+      "alternatives": [
+        "hikvision"
+      ]
+    },
+    "hive": {
+      "alternatives": [
+        "homekit",
+        "zigbee_direct"
+      ]
+    },
+    "home_connect": {
+      "alternatives": [
+        "homeconnect_local"
+      ]
+    },
+    "home_connect_alt": {
+      "alternatives": [
+        "homeconnect_local"
+      ]
+    },
+    "homematicip_cloud": {
+      "alternatives": [
+        "homematicip_hcu",
+        "homematicip_ccu"
+      ]
+    },
+    "hon": {
+      "alternatives": [
+        "haier_esphome"
+      ]
+    },
+    "husqvarna_automower": {
+      "alternatives": [
+        "automower_ble"
+      ]
+    },
+    "hydrawise": {
+      "alternatives": [
+        "opensprinkler"
+      ]
+    },
+    "imou_life": {
+      "alternatives": [
+        "dahua"
+      ]
+    },
+    "lg_thinq": {
+      "alternatives": [
+        "rethink"
+      ]
+    },
+    "melcloud": {
+      "alternatives": [
+        "mitsubishi_esphome"
+      ]
+    },
+    "melcloud_home": {
+      "alternatives": [
+        "mitsubishi_esphome"
+      ]
+    },
+    "melcloudhome": {
+      "alternatives": [
+        "mitsubishi_esphome"
+      ]
+    },
+    "meross_cloud": {
+      "alternatives": [
+        "meross_lan"
+      ]
+    },
+    "midea_auto_cloud": {
+      "alternatives": [
+        "midea_lan"
+      ]
+    },
+    "miele": {
+      "alternatives": [
+        "miele_lan"
+      ]
+    },
+    "mypyllant": {
+      "alternatives": [
+        "ebusd"
+      ]
+    },
+    "myuplink": {
+      "alternatives": [
+        "nibe"
+      ]
+    },
+    "nest": {
+      "alternatives": [
+        "matter",
+        "nolongerevil",
+        "local_camera"
+      ],
+      "note": {
+        "en": "The 2020 Nest Thermostat supports Matter. Older Learning Thermostats do not.",
+        "fr": "Le Nest Thermostat de 2020 prend en charge Matter. Les anciens Learning Thermostat, non."
+      }
+    },
+    "netatmo": {
+      "alternatives": [
+        "homekit"
+      ],
+      "note": {
+        "en": "HomeKit models include the Healthy Home Coach, the thermostat relay, and the Presence and Welcome cameras.",
+        "fr": "Les modèles HomeKit incluent le Healthy Home Coach, le relais du thermostat et les caméras Presence et Welcome."
+      }
+    },
+    "overkiz": {
+      "alternatives": [
+        "overkiz_local"
+      ]
+    },
+    "panasonic_cc": {
+      "alternatives": [
+        "panasonic_esphome"
+      ]
+    },
+    "rachio": {
+      "alternatives": [
+        "homekit",
+        "opensprinkler"
+      ]
+    },
+    "ring": {
+      "alternatives": [
+        "local_camera"
+      ],
+      "note": {
+        "en": "No reliable way to use these cameras without the vendor's cloud is listed yet.",
+        "fr": "Aucun moyen fiable d'utiliser ces caméras sans le cloud de la marque n'est répertorié à ce jour."
+      }
+    },
+    "roborock": {
+      "alternatives": [
+        "roborock_server",
+        "valetudo"
+      ],
+      "note": {
+        "en": "Commands stay local for most vacuums, but maps and setup go through the cloud.",
+        "fr": "Les commandes restent locales pour la plupart des robots, mais les cartes et la configuration passent par le cloud."
+      }
+    },
+    "samsungtv_smart": {
+      "alternatives": [
+        "samsungtv"
+      ]
+    },
+    "schlage": {
+      "alternatives": [
+        "local_standard"
+      ]
+    },
+    "sems": {
+      "alternatives": [
+        "goodwe"
+      ]
+    },
+    "sensibo": {
+      "alternatives": [
+        "homekit"
+      ]
+    },
+    "smartthings": {
+      "alternatives": [
+        "localthings",
+        "samsungtv",
+        "zigbee_direct"
+      ]
+    },
+    "smartthinq_sensors": {
+      "alternatives": [
+        "rethink"
+      ]
+    },
+    "solaredge": {
+      "alternatives": [
+        "solaredge_modbus"
+      ]
+    },
+    "solis": {
+      "alternatives": [
+        "solax_modbus"
+      ]
+    },
+    "sureha": {
+      "alternatives": [
+        "pethub"
+      ]
+    },
+    "surepcha": {
+      "alternatives": [
+        "pethub"
+      ]
+    },
+    "surepetcare": {
+      "alternatives": [
+        "pethub"
+      ]
+    },
+    "switchbot_cloud": {
+      "alternatives": [
+        "switchbot_ble",
+        "matter"
+      ]
+    },
+    "tado": {
+      "alternatives": [
+        "homekit",
+        "matter"
+      ],
+      "note": {
+        "en": "The tado V3+ bridge supports HomeKit. tado X devices use Matter over Thread.",
+        "fr": "Le bridge tado V3+ prend en charge HomeKit. Les appareils tado X utilisent Matter sur Thread."
+      }
+    },
+    "tado_ce": {
+      "alternatives": [
+        "homekit",
+        "matter"
+      ],
+      "note": {
+        "en": "The tado V3+ bridge supports HomeKit. tado X devices use Matter over Thread.",
+        "fr": "Le bridge tado V3+ prend en charge HomeKit. Les appareils tado X utilisent Matter sur Thread."
+      }
+    },
+    "tado_hijack": {
+      "alternatives": [
+        "homekit",
+        "matter"
+      ],
+      "note": {
+        "en": "The tado V3+ bridge supports HomeKit. tado X devices use Matter over Thread.",
+        "fr": "Le bridge tado V3+ prend en charge HomeKit. Les appareils tado X utilisent Matter sur Thread."
+      }
+    },
+    "tesla_custom": {
+      "alternatives": [
+        "tesla_ble",
+        "powerwall"
+      ]
+    },
+    "tesla_fleet": {
+      "alternatives": [
+        "tesla_ble",
+        "powerwall"
+      ]
+    },
+    "teslemetry": {
+      "alternatives": [
+        "tesla_ble",
+        "powerwall"
+      ]
+    },
+    "tessie": {
+      "alternatives": [
+        "tesla_ble",
+        "powerwall"
+      ]
+    },
+    "tibber": {
+      "alternatives": [
+        "tibber_local"
+      ]
+    },
+    "toshiba_ac": {
+      "alternatives": [
+        "toshiba_esphome"
+      ]
+    },
+    "tuya": {
+      "alternatives": [
+        "tuya_local",
+        "localtuya",
+        "zigbee_direct",
+        "cloudcutter",
+        "openbeken"
+      ]
+    },
+    "vesync": {
+      "alternatives": [
+        "local_standard"
+      ]
+    },
+    "vicare": {
+      "alternatives": [
+        "open3e",
+        "optolink"
+      ]
+    },
+    "wallbox": {
+      "alternatives": [
+        "ocpp",
+        "wallbox_mqtt"
+      ]
+    },
+    "wyzeapi": {
+      "alternatives": [
+        "thingino",
+        "local_standard"
+      ]
+    },
+    "xtend_tuya": {
+      "alternatives": [
+        "tuya_local",
+        "localtuya",
+        "zigbee_direct",
+        "cloudcutter",
+        "openbeken"
+      ]
+    },
+    "yale": {
+      "alternatives": [
+        "yalexs_ble"
+      ]
+    },
+    "zaptec": {
+      "alternatives": [
+        "ocpp"
+      ]
+    }
+  },
+  "shutdowns": [
+    {
+      "id": "nest_app_2027",
+      "date": "2027-01-25",
+      "integrations": [
+        "nest"
+      ],
+      "title": {
+        "en": "The Nest app closes",
+        "fr": "L'application Nest ferme"
+      },
+      "text": {
+        "en": "Google moves Nest devices to the Google Home app. Move your Nest account to a Google account before 25 March 2027, after which old accounts are due to be deleted.",
+        "fr": "Google bascule les appareils Nest dans l'application Google Home. Transférez votre compte Nest vers un compte Google avant le 25 mars 2027 : les anciens comptes doivent ensuite être supprimés."
+      },
+      "source": "https://www.androidauthority.com/google-nest-shutdown-january-25-3744851/"
+    },
+    {
+      "id": "ecobee_switch_2027",
+      "date": "2027-03-02",
+      "integrations": [
+        "ecobee",
+        "homekit_controller"
+      ],
+      "match": {
+        "manufacturer": [
+          "ecobee"
+        ],
+        "model_or_name": [
+          "switch+",
+          "switch plus"
+        ]
+      },
+      "title": {
+        "en": "The ecobee Switch+ loses its smart features",
+        "fr": "L'ecobee Switch+ perd ses fonctions connectées"
+      },
+      "text": {
+        "en": "App control, Alexa and third-party integrations stop. Apple Home support stays, so pair it over HomeKit and avoid a factory reset.",
+        "fr": "Le contrôle par l'application, Alexa et les intégrations tierces s'arrêtent. Apple Maison reste pris en charge : associez-le en HomeKit et évitez la réinitialisation d'usine."
+      },
+      "source": "https://mobilesyrup.com/2026/11/11/ecobee-switch-end-smart-features-compensation/"
+    },
+    {
+      "id": "wemo_2026",
+      "date": "2026-01-31",
+      "integrations": [
+        "wemo"
+      ],
+      "title": {
+        "en": "The Wemo cloud and app have stopped",
+        "fr": "Le cloud et l'application Wemo sont arrêtés"
+      },
+      "text": {
+        "en": "Home Assistant talks to these devices locally, so they keep working here. Remote access, Alexa and Google Assistant through Wemo do not.",
+        "fr": "Home Assistant parle à ces appareils en local, ils continuent donc de fonctionner ici. L'accès distant, Alexa et Google Assistant par Wemo ne fonctionnent plus."
+      },
+      "source": "https://www.belkin.com/support/wemo"
+    },
+    {
+      "id": "soundtouch_2026",
+      "date": "2026-05-06",
+      "integrations": [
+        "soundtouch"
+      ],
+      "title": {
+        "en": "The Bose SoundTouch cloud has stopped",
+        "fr": "Le cloud Bose SoundTouch est arrêté"
+      },
+      "text": {
+        "en": "Local control remains available, including from Home Assistant. Presets tied to online music services may no longer work.",
+        "fr": "Le pilotage local reste disponible, y compris depuis Home Assistant. Les présélections liées aux services de musique en ligne peuvent ne plus fonctionner."
+      },
+      "source": "https://tech.yahoo.com/home/articles/every-smart-home-brand-watching-130700084.html"
+    }
+  ]
+}

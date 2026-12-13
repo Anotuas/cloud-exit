@@ -1,0 +1,34 @@
+name: Suggest an alternative
+description: You know a local way to use devices that rely on a cloud
+title: "Alternative for "
+labels: [alternative]
+body:
+  - type: input
+    id: integration
+    attributes:
+      label: Cloud integration
+      description: Its name or domain in Home Assistant
+      placeholder: tuya
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the alternative
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: How it works, and its limits
+      description: Which models, what is needed, what is lost. Please leave out personal details.
+    validations:
+      required: true
+  - type: dropdown
+    id: tested
+    attributes:
+      label: Have you used it?
+      options: ["Yes", "No"]
+    validations:
+      required: true
