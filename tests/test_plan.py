@@ -131,6 +131,95 @@ def test_automations_are_freed_once_all_their_devices_are(knowledge) -> None:
     assert first["automations_by_device"] == 1
 
 
+def test_the_plan_ends_where_it_says(knowledge) -> None:
+    """No automation is left over without a reason, whatever it refers to."""
+    both = Unit(
+        "Both",
+        "Both",
+        None,
+        frozenset({Source("tuya", Reach.CLOUD), Source("zha", Reach.LOCAL)}),
+    )
+    snapshot = home(
+        cloud("tuya", "Lamp", "light"),
+        both,
+        automations=[
+            # A device that is not counted, such as the hub of the brand.
+            automation("hub", ("tuya", "Not counted", "sensor.hub")),
+            # A device that already works locally: see the quick win.
+            automation("both", ("tuya", "Both", "light.both")),
+            # An integration without any device in the plan.
+            automation("other", ("august", "Not counted", "sensor.other")),
+        ],
+    )
+    plan = build_plan(snapshot, knowledge)
+    assert [step["automations_left"] for step in plan["steps"]] == [1]
+    assert [item["name"] for item in plan["leftovers"]] == ["other"]
+    assert plan["twins"] == [{"name": "Both", "automations": 1}]
+
+    plan = build_plan(snapshot, knowledge, keep=ids(plan))
+    assert [item["name"] for item in plan["leftovers"]] == ["hub", "other"]
+
+
+@pytest.mark.parametrize(
+    ("has", "words", "missing"),
+    [
+        (["zigbee"], "Zigbee", []),
+        (["zwave"], "Z-Wave", []),
+        (["matter"], "Matter", []),
+        (["zwave", "zigbee"], "Zigbee", []),
+        ([], "Zigbee", ["zigbee"]),
+    ],
+)
+def test_what_to_buy_suits_the_home(knowledge, has, words, missing) -> None:
+    """The search names the radio that this home has, and the kind of device."""
+    units = [
+        cloud("some_brand", "A", "binary_sensor.door"),
+        cloud("some_brand", "B", "binary_sensor.window"),
+        cloud("some_brand", "C", "binary_sensor.motion"),
+    ]
+    (step,) = build_plan(home(*units, has=has), knowledge)["steps"]
+    assert [(i["search"]["en"], i["count"]) for i in step["route"]["shop"]] == [
+        (f"{words} door window sensor", 2),
+        (f"{words} motion sensor", 1),
+    ]
+    assert step["route"]["missing"] == missing
+
+
+def test_everything_to_buy_can_be_found(knowledge) -> None:
+    """Telling people to replace a device without telling what to get is no help."""
+    for key, item in knowledge["alternatives"].items():
+        if item["type"] == "hardware" and key != "airgradient":
+            assert item.get("search") or item.get("radios"), key
+    for need, item in knowledge["equipment"].items():
+        assert bool(item.get("search")) is item["buy"], need
+
+
+def test_one_brand_several_systems(knowledge) -> None:
+    """An air conditioner, a boiler and a camera do not take the same route."""
+    plan = build_plan(
+        home(
+            cloud("daikin_onecta", "Bedroom", "climate.cool", manufacturer="Daikin"),
+            cloud("daikin_onecta", "Heating", "climate", manufacturer="Daikin"),
+            cloud("daikin_onecta", "Tank", "water_heater", manufacturer="Daikin"),
+            cloud("august", "Lock", "lock", manufacturer="August"),
+            cloud("august", "Doorbell", "camera", manufacturer="August"),
+            cloud("tuya", "Lamp", "light"),
+            cloud("tuya", "Camera", "camera"),
+        ),
+        knowledge,
+    )
+    assert {s["id"]: s["devices"] for s in plan["steps"]} == {
+        "daikin_onecta/daikin": ["Bedroom"],
+        "daikin_onecta/daikin_altherma": ["Heating", "Tank"],
+        "august/yalexs_ble": ["Lock"],
+        "august/local_camera": ["Doorbell"],
+        "tuya/tuya_local": ["Lamp"],
+        "tuya/local_camera": ["Camera"],
+    }
+    altherma = next(s for s in plan["steps"] if "altherma" in s["id"])
+    assert "infrared" not in str([o["id"] for o in altherma["options"]])
+
+
 def test_a_step_can_be_set_aside(knowledge) -> None:
     units = [local("A"), cloud("tuya", "B", "light"), cloud("nest", "C", "camera")]
     plan = build_plan(home(*units), knowledge, keep=["nest/local_camera", "gone/x"])

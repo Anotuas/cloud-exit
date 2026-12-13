@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
@@ -241,7 +242,9 @@ async def test_a_step_set_aside_over_the_websocket(
         assert response["error"]["code"] == "invalid_format"
 
 
-async def test_what_the_plan_reads(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+async def test_what_the_plan_reads(
+    hass: HomeAssistant, entry: MockConfigEntry, freezer
+) -> None:
     """Kinds, silent devices and what automations use, from the registries."""
     entity_reg = er.async_get(hass)
     add_device(hass, "some_brand", "Heat Pump")
@@ -264,7 +267,11 @@ async def test_what_the_plan_reads(hass: HomeAssistant, entry: MockConfigEntry) 
             device_id=device.id, suggested_object_id=domain, **extra,
         )  # fmt: skip
     hass.states.async_set("climate.climate", "unavailable")
+    hass.states.async_set("binary_sensor.binary_sensor", "unavailable")
+    freezer.tick(timedelta(minutes=20))
+    # This one has only just stopped, as when Home Assistant starts.
     hass.states.async_set("binary_sensor.binary_sensor", "on")
+    hass.states.async_set("binary_sensor.binary_sensor", "unavailable")
     action = {"action": "climate.turn_off", "target": {"entity_id": "climate.climate"}}
     config = {
         "alias": "A",
@@ -312,6 +319,24 @@ async def test_discovered_devices_show_up_in_the_plan(
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
     assert "Relay" not in str(diagnostics)
     assert diagnostics["plan"][0]["found"] == 1
+
+
+@pytest.mark.parametrize(
+    ("country", "shop"),
+    [
+        ("FR", "https://www.amazon.fr/s?k="),
+        ("AT", "https://www.amazon.de/s?k="),
+        ("GB", "https://www.amazon.co.uk/s?k="),
+        ("KE", "https://www.amazon.com/s?k="),
+        (None, "https://www.amazon.com/s?k="),
+    ],
+)
+async def test_the_shop_follows_the_country(
+    hass: HomeAssistant, entry: MockConfigEntry, country, shop
+) -> None:
+    hass.config.country = country
+    report = await setup(hass, entry)
+    assert report["plan"]["shop"] == {"name": "Amazon", "url": shop}
 
 
 async def test_names_and_secrets_stay_in_the_admin_report(

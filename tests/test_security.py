@@ -17,10 +17,16 @@ NETWORK = {
     "socket", "ssl", "subprocess", "telnetlib", "urllib3", "websockets",
 }  # fmt: skip
 WRITES = {
-    "async_call", "async_create_task_internal", "async_remove_device",
-    "async_set", "async_update_device", "async_update_entity", "call",
-    "write_bytes", "write_text",
+    "async_call", "async_create_entry", "async_create_task_internal",
+    "async_delete", "async_remove_device", "async_save", "async_set",
+    "async_update_device", "async_update_entity", "async_update_entity_options",
+    "async_update_entry", "call", "unlink", "write_bytes", "write_text",
 }  # fmt: skip
+# One module may write, and only this: names and rooms, and its own journal.
+ALLOWED = {
+    "swap.py": {"async_save", "async_update_device", "async_update_entity"},
+    "config_flow.py": {"async_create_entry"},
+}
 
 
 def test_no_third_party_requirement() -> None:
@@ -39,9 +45,30 @@ def test_no_network_no_write_no_dynamic_code(path: Path) -> None:
             assert "aiohttp_client" not in (node.module or "")
         elif isinstance(node, ast.Call):
             if isinstance(node.func, ast.Attribute):
-                assert node.func.attr not in WRITES, node.func.attr
+                allowed = ALLOWED.get(path.name, set())
+                assert node.func.attr not in WRITES - allowed, node.func.attr
             elif isinstance(node.func, ast.Name):
                 assert node.func.id not in {"eval", "exec", "compile", "open"}
+
+
+def test_exchanging_devices_removes_nothing() -> None:
+    """The only thing that can be deleted is the journal of Cloud Exit."""
+    source = (COMPONENT / "swap.py").read_text()
+    assert re.findall(r"(\w[\w.]*)\.async_remove\w*", source) == ["self._store"]
+
+
+def test_every_command_is_for_administrators() -> None:
+    source = (COMPONENT / "websocket_api.py").read_text()
+    commands = [
+        node
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.AsyncFunctionDef) and node.name.startswith("ws_")
+    ]
+    assert {node.name for node in commands} == {
+        "ws_report", "ws_check", "ws_swap", "ws_undo",
+    }  # fmt: skip
+    for node in commands:
+        assert "require_admin" in [ast.unparse(d)[-13:] for d in node.decorator_list]
 
 
 def test_panel_cannot_inject_html_or_reach_the_network() -> None:

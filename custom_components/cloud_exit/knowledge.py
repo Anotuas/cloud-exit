@@ -26,6 +26,7 @@ ALTERNATIVE_TYPES = (
     "radio",
     "hardware",
 )
+RADIOS = ("matter", "zigbee", "zwave")
 NEEDS = ("bluetooth", "esphome", "infrared", "matter", "mqtt", "zigbee", "zwave")
 
 
@@ -61,11 +62,17 @@ _ALTERNATIVE = vol.Schema(
         vol.Required("needs"): [vol.In(NEEDS)],
         # The kinds of devices it is for. Any kind when left out.
         vol.Optional("roles"): vol.All([_SLUG], vol.Length(min=1)),
+        vol.Optional("not_for"): vol.All([_SLUG], vol.Length(min=1)),
         # Comes after these ones in a plan.
         vol.Optional("after"): vol.All([_SLUG], vol.Length(min=1)),
         # Used by many brands, so finding one on the network is not enough.
         vol.Optional("shared"): True,
         vol.Optional("warning"): _LOCALIZED,
+        # What to search for in a shop, and what to check before buying. With
+        # `radios`, the words come from the kind of device and from the home.
+        vol.Exclusive("search", "shop"): _LOCALIZED,
+        vol.Exclusive("radios", "shop"): vol.All([vol.In(RADIOS)], vol.Length(min=1)),
+        vol.Optional("check"): _LOCALIZED,
         vol.Required("setup"): _LOCALIZED,
         vol.Required("limits"): vol.Any(None, _LOCALIZED),
         vol.Optional("domain"): _SLUG,
@@ -99,6 +106,10 @@ _ROLE = vol.Schema(
         vol.Required("kinds"): vol.All([_KIND], vol.Length(min=1)),
         vol.Required("categories"): [_CATEGORY],
         vol.Required("replace"): [_SLUG],
+        # Connections that make no sense for it: a boiler has no remote control.
+        vol.Optional("not_by"): [vol.In(NEEDS)],
+        vol.Optional("search"): _LOCALIZED,
+        vol.Optional("check"): _LOCALIZED,
     }
 )
 
@@ -134,8 +145,16 @@ _SCHEMA = vol.Schema(
                 vol.Required("name"): _LOCALIZED,
                 vol.Required("text"): _LOCALIZED,
                 vol.Required("url"): _https_url,
+                vol.Optional("search"): _LOCALIZED,
+                vol.Optional("check"): _LOCALIZED,
             }
             for need in NEEDS
+        },
+        # Where to look for what has to be bought. The words are added at the end.
+        vol.Required("shop"): {
+            vol.Required("name"): _TEXT,
+            vol.Required("default"): _https_url,
+            vol.Required("countries"): {vol.Match(r"^[A-Z]{2}$"): _https_url},
         },
         vol.Required("alternatives"): {_SLUG: _ALTERNATIVE},
         vol.Required("integrations"): {
@@ -185,7 +204,11 @@ def validate_knowledge(raw: Any) -> dict[str, Any]:
     for place, alternatives in used.items():
         if unknown := alternatives - known:
             raise vol.Invalid(f"{place}: unknown alternative {min(unknown)}")
-    covered = [item.get("roles", ()) for item in knowledge["alternatives"].values()]
+    covered = [
+        item.get(field, ())
+        for item in knowledge["alternatives"].values()
+        for field in ("roles", "not_for")
+    ]
     covered += [
         names
         for info in knowledge["integrations"].values()

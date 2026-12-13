@@ -10,6 +10,8 @@ const REPO = "https://github.com/Anotuas/cloud-exit";
 const NEW_ISSUE = "https://github.com/Anotuas/cloud-exit/issues/new";
 
 const USER_DATA = "cloud_exit";
+/* The devices that this page can exchange by itself. */
+const SWAPPED = ["light", "plug"];
 const FREE = ["setting", "core", "hacs", "server", "radio"];
 
 const TEXT = {
@@ -28,12 +30,60 @@ const TEXT = {
     isSilent: "It does not answer right now.",
     inStep: (n) => `See step ${n} of the plan.`,
     more: (n) => `and ${n} more`,
+    swap: {
+      title: "Hand over to the local version",
+      lead: "These devices were added a second time, without the cloud. The local version can take the place of the other one: automations, scenes and dashboards follow without any change.",
+      device: "Same device",
+      name: "Same name",
+      none: "Leave as it is",
+      by: (name) => `Local device to put in the place of ${name}`,
+      others: (n) => `Pair other lights and outlets yourself (${n})`,
+      othersText: "Useful when you have replaced the hardware. Both must be lights, or both outlets.",
+      check: (n) => `Check ${n === 1 ? "this change" : `these ${n} changes`}`,
+      checking: "Checking…",
+      review: "Before you confirm",
+      ready: (a, b) => `${a}: ${b} will take its place.`,
+      blocked: (a) => `${a}: cannot be done yet.`,
+      problems: {
+        gone: () => "One of the two versions is no longer available. Reload the page.",
+        kind: () => "One is a light and the other an outlet. Home Assistant does not let them trade places.",
+        twice: () => "The same device was chosen twice.",
+        silent: () => "The local version does not answer right now.",
+        used: (n) => `The local version is already used by: ${n}. Remove it from there first, or they would stop working.`,
+        follows: (n) => `These helpers would stay with the cloud version: ${n}. Give them another device first, then set them up again afterwards.`,
+        device: (n) => `These automations or scripts target the device itself: ${n}. They would stop working. Choose the light or the outlet instead of the device in them first.`,
+      },
+      lost: (n) => `The local version cannot do this: ${n}.`,
+      abilities: { brightness: "brightness", color_temp: "warm and cool white", color: "color", effect: "effects" },
+      left: (n) => `Not carried over, still from the cloud: ${n}.`,
+      still: (n) => `Keep going through the cloud until you edit them: ${n}.`,
+      notes: "An automation that waits for one of these devices to turn on or off may run once during the change. The history of the old version stays with it.",
+      homekit: "In Apple Home, these devices will look new: you will have to put them back in their room.",
+      go: (n) => `Hand over ${n} ${n === 1 ? "device" : "devices"}`,
+      going: "Handing over…",
+      cancel: "Cancel",
+      done: (n) => `${n} ${n === 1 ? "device now works" : "devices now work"} locally.`,
+      failed: "One device could not be handed over. It was put back as it was.",
+      refused: "Something has changed in the meantime. Nothing was done: check again.",
+      list: "Handed over",
+      listText: "The cloud versions are hidden, not deleted. After a few days without any trouble, delete them in their integration. There is no way back after that.",
+      old: (id, n) => `Cloud version: ${id} (${n})`,
+      undo: "Back to the cloud version",
+      undone: (a) => `${a} uses its cloud version again.`,
+      undoFailed: { taken: "Its name is now used by something else. Rename that first.", other: "It could not be put back. Try again, or see the log." },
+      todo: "Come back to this page. It offers to put the local device in the place of the old one, and your automations follow.",
+      some: "For the lights and outlets, this page does it for you, before you remove anything.",
+      aimed: (n) => `${n} ${n === 1 ? "automation targets" : "automations target"} the device itself. Choose the light or the outlet instead in ${n === 1 ? "it" : "each of them"}.`,
+    },
     plan: "Your plan",
     planSummary: (n, a, b) => `${n} ${n === 1 ? "step" : "steps"} to go from ${a}% to ${b}%, if your models are compatible.`,
     planFree: (n) => (n === 1 ? "One of them needs nothing new." : `${n} of them need nothing new.`),
     planOrder: "Sorted so that each step brings the most for the least effort. Nothing is installed without your confirmation.",
     planEmpty: "No step left in the plan.",
-    equipment: "What to get first",
+    equipment: "What you will need",
+    search: (shop, words) => `Search ${shop} for "${words}"`,
+    plainSearch: "These are plain searches: nobody earns a commission.",
+    leftovers: "Automations that will still rely on the cloud:",
     forSteps: (n) => (n.length === 1 ? `for step ${n[0]}` : `for steps ${n.join(", ")}`),
     twins: "Quick win",
     twinsText: "These devices already work locally, but some automations still use their cloud version. Point them to the local one:",
@@ -131,12 +181,60 @@ const TEXT = {
     isSilent: "Il ne répond pas en ce moment.",
     inStep: (n) => `Voir l'étape ${n} du plan.`,
     more: (n) => `et ${n} ${n <= 1 ? "autre" : "autres"}`,
+    swap: {
+      title: "Passer le relais au local",
+      lead: "Ces appareils ont été ajoutés une deuxième fois, sans le cloud. La version locale peut prendre la place de l'autre\u00a0: automatisations, scènes et tableaux de bord suivent, sans rien modifier.",
+      device: "Même appareil",
+      name: "Même nom",
+      none: "Laisser tel quel",
+      by: (name) => `Appareil local à mettre à la place de ${name}`,
+      others: (n) => `Associer vous-même d'autres lumières et prises (${n})`,
+      othersText: "Utile si vous avez remplacé le matériel. Il faut deux lumières, ou deux prises.",
+      check: (n) => `Vérifier ${n === 1 ? "ce changement" : `ces ${n} changements`}`,
+      checking: "Vérification…",
+      review: "Avant de confirmer",
+      ready: (a, b) => `${a}\u00a0: ${b} prendra sa place.`,
+      blocked: (a) => `${a}\u00a0: pas encore possible.`,
+      problems: {
+        gone: () => "Une des deux versions n'est plus disponible. Rechargez la page.",
+        kind: () => "L'un est une lumière et l'autre une prise. Home Assistant ne permet pas de les échanger.",
+        twice: () => "Le même appareil est choisi deux fois.",
+        silent: () => "La version locale ne répond pas en ce moment.",
+        used: (n) => `La version locale est déjà utilisée par\u00a0: ${n}. Retirez-la d'abord de là, sinon cela ne marcherait plus.`,
+        follows: (n) => `Ces entrées resteraient avec la version cloud\u00a0: ${n}. Donnez-leur d'abord un autre appareil, puis réglez-les de nouveau après l'échange.`,
+        device: (n) => `Ces automatisations ou scripts visent l'appareil lui-même\u00a0: ${n}. Cela ne marcherait plus. Choisissez-y d'abord la lumière ou la prise, au lieu de l'appareil.`,
+      },
+      lost: (n) => `La version locale ne sait pas faire\u00a0: ${n}.`,
+      abilities: { brightness: "la luminosité", color_temp: "le blanc chaud ou froid", color: "les couleurs", effect: "les effets" },
+      left: (n) => `Ne suit pas, et passe toujours par le cloud\u00a0: ${n}.`,
+      still: (n) => `Passeront encore par le cloud tant que vous ne les modifiez pas\u00a0: ${n}.`,
+      notes: "Une automatisation qui attend l'allumage ou l'extinction d'un de ces appareils peut se déclencher une fois pendant l'échange. L'historique de l'ancienne version reste avec elle.",
+      homekit: "Dans Maison, d'Apple, ces appareils sembleront nouveaux\u00a0: il faudra les remettre dans leur pièce.",
+      go: (n) => `Passer ${n} ${n === 1 ? "appareil" : "appareils"} en local`,
+      going: "Échange en cours…",
+      cancel: "Annuler",
+      done: (n) => `${n} ${n <= 1 ? "appareil fonctionne" : "appareils fonctionnent"} maintenant en local.`,
+      failed: "Un appareil n'a pas pu être échangé. Il a été remis comme avant.",
+      refused: "Quelque chose a changé entre-temps. Rien n'a été fait\u00a0: vérifiez de nouveau.",
+      list: "Passés en local",
+      listText: "Les versions cloud sont masquées, pas supprimées. Après quelques jours sans souci, supprimez-les dans leur intégration. Il n'y aura alors plus de retour en arrière.",
+      old: (id, n) => `Version cloud\u00a0: ${id} (${n})`,
+      undo: "Revenir à la version cloud",
+      undone: (a) => `${a} utilise de nouveau sa version cloud.`,
+      undoFailed: { taken: "Son identifiant est maintenant pris par autre chose. Renommez d'abord cet autre élément.", other: "Le retour n'a pas pu se faire. Réessayez, ou consultez le journal." },
+      todo: "Revenez sur cette page. Elle propose de mettre l'appareil local à la place de l'ancien, et vos automatisations suivent.",
+      some: "Pour les lumières et les prises, cette page s'en charge, avant que vous ne retiriez quoi que ce soit.",
+      aimed: (n) => `${n} ${n === 1 ? "automatisation vise" : "automatisations visent"} l'appareil lui-même. Choisissez-y la lumière ou la prise à la place.`,
+    },
     plan: "Votre plan",
     planSummary: (n, a, b) => `${n} ${n <= 1 ? "étape" : "étapes"} pour passer de ${a} à ${b}\u00a0%, si vos modèles sont compatibles.`,
     planFree: (n) => (n <= 1 ? "L'une d'elles ne demande rien de nouveau." : `${n} d'entre elles ne demandent rien de nouveau.`),
     planOrder: "L'ordre est choisi pour que chaque étape rapporte le plus avec le moins d'effort. Rien n'est installé sans votre confirmation.",
     planEmpty: "Il ne reste aucune étape dans le plan.",
-    equipment: "À prévoir d'abord",
+    equipment: "Ce qu'il vous faudra",
+    search: (shop, words) => `Chercher sur ${shop}\u00a0: ${words}`,
+    plainSearch: "Ce sont de simples recherches\u00a0: personne ne touche de commission.",
+    leftovers: "Automatisations qui dépendront encore du cloud\u00a0:",
     forSteps: (n) => (n.length === 1 ? `pour l'étape ${n[0]}` : `pour les étapes ${n.join(", ")}`),
     twins: "Gain immédiat",
     twinsText: "Ces appareils fonctionnent déjà en local, mais des automatisations utilisent encore leur version cloud. Faites-les pointer vers la version locale\u00a0:",
@@ -336,8 +434,21 @@ a { color: var(--primary-color); }
 .route + .route { border-top: 1px solid var(--divider-color); }
 .route h4 { margin: 0; font-size: 16px; font-weight: 500; }
 .route p + p { margin-top: 4px; }
+.needs li + li { margin-top: 10px; }
+.shop { margin-top: 4px; }
+.shop .hint { display: block; }
+.swap h3 { margin: 28px 0 0; font-size: 17px; font-weight: 500; }
+.swap .review { margin-top: 18px; }
+.review h3 { margin: 0 0 4px; outline: none; }
+.review li + li { margin-top: 10px; }
+.review > p { margin-top: 12px; }
+.act { margin-top: 16px; }
+.stays > .pair { display: grid; grid-template-columns: 1fr minmax(0, 340px); align-items: start; }
+.pair select { width: 100%; }
+select { max-width: 100%; padding: 8px 10px; font: inherit; color: inherit; background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 8px; }
+button:disabled, select:disabled { opacity: .6; cursor: default; }
 .stays { margin: 12px 0 0; padding: 0; list-style: none; }
-.stays li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; padding: 12px 0; border-top: 1px solid var(--divider-color); }
+.stays > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; padding: 12px 0; border-top: 1px solid var(--divider-color); }
 .quiet { padding: 8px 0; border: 0; background: none; color: var(--primary-color); font-weight: 500; cursor: pointer; text-align: left; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .route .links { margin-top: 10px; }
@@ -364,6 +475,7 @@ footer { margin-top: 44px; color: var(--secondary-text-color); font-size: 14px; 
   .window { width: 18px; height: 25px; }
   .windows { gap: 5px; }
   .step > summary { grid-template-columns: 36px 1fr; padding: 16px 14px; }
+  .stays > .pair { grid-template-columns: 1fr; }
   .gain { grid-column: 2; text-align: left; margin-top: 4px; }
   .gain strong, .gain span { display: inline; margin-right: 10px; }
   .body { padding: 0 14px 22px; }
@@ -397,6 +509,7 @@ class CloudExitPanel extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._keep = [];
     this._stop = 0;
+    this._swap = { picks: new Map() };
   }
 
   set hass(hass) {
@@ -493,6 +606,7 @@ class CloudExitPanel extends HTMLElement {
     }
     this._show(
       this._home(report),
+      this._swapSection(),
       ...this._plan(report),
       ...this._stays(report),
       ...this._shutdowns(report),
@@ -501,6 +615,169 @@ class CloudExitPanel extends HTMLElement {
       ...this._share(report),
       h("footer", {}, this._t.footer(this._date(report.knowledge_updated))),
     );
+  }
+
+  /* Put local devices in the place of their cloud versions. Nothing happens
+     before the second button, which comes after the list of what will change. */
+  _swapSection() {
+    const t = this._t.swap;
+    const { offers, targets, done = [] } = this._report.swap;
+    const { picks, review, message, busy } = this._swap;
+    const section = h("section", { class: "swap" });
+    this._swapNode = section;
+    if (!offers.length && !done.length && !message) return section;
+
+    const chosen = (offer) => (picks.has(offer.id) ? picks.get(offer.id) : offer.match) || "";
+    const row = (offer) => {
+      const options = targets.filter((target) => target.domain === offer.domain);
+      const select = h(
+        "select",
+        {
+          "aria-label": t.by(offer.name),
+          disabled: Boolean(busy),
+          onchange: (event) => {
+            picks.set(offer.id, event.target.value);
+            this._swap.review = null;
+            this._drawSwap(`[data-offer="${offer.id}"]`);
+          },
+          "data-offer": offer.id,
+        },
+        h("option", { value: "" }, t.none),
+        options.map((target) => h("option", { value: target.id }, `${target.name} (${[target.integration, target.area].filter(Boolean).join(", ")})`)),
+      );
+      select.value = chosen(offer);
+      return h(
+        "li",
+        { class: "pair" },
+        h("div", {}, h("p", {}, offer.name), h("p", { class: "hint" }, [offer.integration, offer.area].filter(Boolean).join(", "))),
+        h("div", {}, select, offer.why && chosen(offer) === offer.match && h("p", { class: "tag" }, t[offer.why])),
+      );
+    };
+    const matched = offers.filter((offer) => offer.match);
+    const others = offers.filter((offer) => !offer.match);
+    const pairs = offers.filter(chosen).map((offer) => ({ cloud: offer.id, local: chosen(offer) }));
+
+    section.append(h("h2", {}, t.title));
+    if (message) section.append(h("p", { class: "lead", role: "status" }, message));
+    if (matched.length) section.append(h("p", {}, t.lead), h("ul", { class: "stays" }, matched.map(row)));
+    if (others.length) {
+      section.append(
+        h("details", { class: "group", open: others.some(chosen) }, h("summary", {}, t.others(others.length)), h("p", { class: "hint" }, t.othersText), h("ul", { class: "stays" }, others.map(row))),
+      );
+    }
+    if (review) section.append(this._review(review));
+    else if (pairs.length || busy) {
+      section.append(h("p", { class: "act" }, h("button", { class: "plain", disabled: Boolean(busy), onclick: () => this._checkSwap(pairs) }, busy || t.check(pairs.length))));
+    }
+    if (done.length) {
+      section.append(
+        h("h3", {}, t.list),
+        h("p", { class: "hint" }, t.listText),
+        h(
+          "ul",
+          { class: "stays" },
+          done.map((item) =>
+            h(
+              "li",
+              {},
+              h("div", {}, h("p", {}, item.name), h("p", { class: "hint" }, t.old(item.old, item.integration))),
+              h("button", { class: "quiet", disabled: Boolean(busy), onclick: () => this._undoSwap(item) }, t.undo),
+            ),
+          ),
+        ),
+      );
+    }
+    return section;
+  }
+
+  /* What will change, and what prevents it. */
+  _review({ pairs, homekit }) {
+    const t = this._t.swap;
+    const { offers, targets } = this._report.swap;
+    const name = (list, id) => list.find((item) => item.id === id)?.name || "?";
+    const ready = pairs.filter((pair) => !pair.problems.length);
+    const join = (names) => names.join(", ");
+    return h(
+      "div",
+      { class: "aside review" },
+      h("h3", { tabindex: "-1" }, t.review),
+      h(
+        "ul",
+        {},
+        pairs.map((pair) => {
+          const cloud = name(offers, pair.cloud);
+          return h(
+            "li",
+            {},
+            h("p", {}, pair.problems.length ? t.blocked(cloud) : t.ready(cloud, name(targets, pair.local))),
+            pair.problems.map((problem) => h("p", { class: "hint" }, t.problems[problem.code]?.(join(problem.names)) || problem.code)),
+            !pair.problems.length && [
+              pair.lost.length > 0 && h("p", { class: "hint" }, t.lost(join(pair.lost.map((item) => t.abilities[item] || item)))),
+              pair.left.length > 0 && h("p", { class: "hint" }, t.left(join(pair.left))),
+              pair.still.length > 0 && h("p", { class: "hint" }, t.still(join(pair.still))),
+            ],
+          );
+        }),
+      ),
+      ready.length > 0 && h("p", { class: "hint" }, t.notes),
+      ready.length > 0 && homekit && h("p", { class: "hint" }, t.homekit),
+      h(
+        "p",
+        { class: "links act" },
+        ready.length > 0 && h("button", { class: "plain", disabled: Boolean(this._swap.busy), onclick: () => this._doSwap(ready) }, this._swap.busy || t.go(ready.length)),
+        h("button", { class: "quiet", disabled: Boolean(this._swap.busy), onclick: () => this._setSwap({ review: null }) }, t.cancel),
+      ),
+    );
+  }
+
+  _drawSwap(focus) {
+    this._swapNode.replaceWith(this._swapSection());
+    if (focus) this._swapNode.querySelector(focus)?.focus();
+  }
+
+  _setSwap(changes, focus) {
+    Object.assign(this._swap, changes);
+    this._drawSwap(focus);
+  }
+
+  async _checkSwap(pairs) {
+    const t = this._t.swap;
+    this._setSwap({ busy: t.checking, message: null });
+    try {
+      const review = await this._hass.callWS({ type: "cloud_exit/check", pairs });
+      this._setSwap({ busy: null, review }, ".review h3");
+    } catch {
+      this._setSwap({ busy: null, message: t.refused });
+    }
+  }
+
+  async _doSwap(ready) {
+    const t = this._t.swap;
+    this._setSwap({ busy: t.going });
+    let message;
+    try {
+      const pairs = ready.map(({ cloud, local }) => ({ cloud, local }));
+      const { done, failed } = await this._hass.callWS({ type: "cloud_exit/swap", pairs });
+      message = [done > 0 && t.done(done), failed && t.failed].filter(Boolean).join(" ");
+    } catch {
+      message = t.refused;
+    }
+    this._swap = { picks: new Map(), message };
+    await this._refresh();
+  }
+
+  async _undoSwap({ id, name }) {
+    const t = this._t.swap;
+    this._setSwap({ busy: t.going, review: null });
+    let message;
+    try {
+      await this._hass.callWS({ type: "cloud_exit/undo", swap: id });
+      message = t.undone(name);
+    } catch (error) {
+      message = t.undoFailed[error?.code] || t.undoFailed.other;
+    }
+    this._swap = { picks: new Map(), message };
+    await this._refresh();
   }
 
   /* The building: a floor per room, a window per device, lit if it works offline. */
@@ -655,13 +932,7 @@ class CloudExitPanel extends HTMLElement {
       h("p", { class: "hint" }, t.planOrder),
       twins.length > 0 &&
         h("div", { class: "aside" }, h("h3", {}, t.twins), h("p", {}, t.twinsText), h("ul", {}, twins.map((item) => h("li", {}, t.usedBy(item.name, item.automations))))),
-      equipment.length > 0 &&
-        h(
-          "div",
-          { class: "aside" },
-          h("h3", {}, t.equipment),
-          h("ul", {}, equipment.map((item) => h("li", {}, link(item.url, this._local(item.name)), `, ${t.forSteps(item.steps)}. ${this._local(item.text)}`))),
-        ),
+      this._needs(plan),
       h(
         "ol",
         { class: "steps" },
@@ -672,6 +943,34 @@ class CloudExitPanel extends HTMLElement {
         }),
       ),
     ].filter(Boolean);
+  }
+
+  /* Everything to get for the plan, in one list. */
+  _needs({ steps, equipment }) {
+    const t = this._t;
+    const items = equipment.map((item) =>
+      h("li", {}, link(item.url, this._local(item.name)), `, ${t.forSteps(item.steps)}. ${this._local(item.text)}`, this._shop([item])),
+    );
+    steps.forEach(({ route }, index) => {
+      for (const item of route.shop) {
+        items.push(h("li", {}, `${item.count} \u00d7 ${this._local(item.search)}, ${t.forSteps([index + 1])}.`, this._shop([item])));
+      }
+    });
+    if (!items.length) return null;
+    const shopping = equipment.some((item) => item.search) || steps.some(({ route }) => route.shop.length);
+    return h("div", { class: "aside" }, h("h3", {}, t.equipment), h("ul", { class: "needs" }, items), shopping && h("p", { class: "hint" }, t.plainSearch));
+  }
+
+  /* A search in the shop of the country set in Home Assistant, opened on click. */
+  _shop(items) {
+    const { name, url } = this._report.plan.shop;
+    return items
+      .filter((item) => item.search)
+      .map((item) => {
+        const words = this._local(item.search);
+        const checks = (item.checks || [item.check]).filter(Boolean).map((check) => this._local(check));
+        return h("p", { class: "shop" }, link(url + encodeURIComponent(words), this._t.search(name, words)), checks.length > 0 && h("span", { class: "hint" }, checks.join(" ")));
+      });
   }
 
   _what({ integration, roles }) {
@@ -723,16 +1022,25 @@ class CloudExitPanel extends HTMLElement {
   _todo(step, name, needs) {
     const t = this._t;
     const { route } = step;
-    const todo = needs.map((item) => [h("p", {}, this._local(item.text)), h("p", { class: "links" }, link(item.url, t.open(this._local(item.name))))]);
+    const todo = needs.map((item) => [h("p", {}, this._local(item.text)), ...this._shop([item]), h("p", { class: "links" }, link(item.url, t.open(this._local(item.name))))]);
     todo.push([
       route.found.length > 0 && h("p", {}, t.foundStep([...new Set(route.found.map((found) => found || name))].join(", "))),
       h("p", {}, this._setup(route)),
       route.limits && h("p", { class: "hint" }, `${t.good} ${this._local(route.limits)}`),
+      ...this._shop(route.shop),
       h("p", { class: "links" }, this._action(route, name), link(route.url, t.open(name))),
     ]);
     todo.push([h("p", {}, t.check)]);
-    if (!route.same) todo.push([h("p", {}, t.remove(step.integration))]);
     const { entities } = step;
+    const swapped = step.roles.filter((role) => SWAPPED.includes(role.id)).length;
+    if (!route.same && swapped === step.roles.length) {
+      // This page does the rest: the cloud version goes last.
+      if (step.automations_by_device) todo.push([h("p", {}, t.swap.aimed(step.automations_by_device))]);
+      todo.push([h("p", {}, t.swap.todo)], [h("p", {}, t.remove(step.integration))]);
+      return todo.map((item) => item.filter(Boolean));
+    }
+    if (!route.same && swapped) todo.push([h("p", {}, t.swap.some)]);
+    if (!route.same) todo.push([h("p", {}, t.remove(step.integration))]);
     const count = step.automations - step.automations_by_device;
     if (entities.length) {
       todo.push([
@@ -761,20 +1069,23 @@ class CloudExitPanel extends HTMLElement {
       h("p", {}, this._setup(route)),
       route.warning && h("p", { class: "warning" }, this._local(route.warning)),
       route.limits && h("p", { class: "hint" }, `${t.good} ${this._local(route.limits)}`),
+      ...this._shop(route.shop),
       h("p", { class: "links" }, this._action(route, name), link(route.url, t.open(name))),
     );
   }
 
   _stays({ plan }) {
     const t = this._t;
-    const { kept, stuck } = plan;
-    if (!kept.length && !stuck.length) return [];
+    const { kept, stuck, leftovers } = plan;
+    if (!kept.length && !stuck.length && !leftovers.length) return [];
     return [
       h("h2", {}, t.stays),
-      h("p", { class: "hint" }, t.staysHint),
+      kept.length + stuck.length > 0 && h("p", { class: "hint" }, t.staysHint),
       h(
         "ul",
         { class: "stays" },
+        leftovers.length > 0 &&
+          h("li", {}, h("div", {}, h("p", {}, t.leftovers), h("ul", {}, leftovers.map((item) => h("li", {}, `${item.name} (${item.integrations.join(", ")})`))))),
         kept.map((step) =>
           h(
             "li",
@@ -792,7 +1103,7 @@ class CloudExitPanel extends HTMLElement {
           ),
         ),
       ),
-    ];
+    ].filter(Boolean);
   }
 
   /* Open Home Assistant's own page for the next step. It asks for confirmation. */

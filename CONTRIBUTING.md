@@ -29,6 +29,10 @@ Everything is in [`knowledge.json`](custom_components/cloud_exit/data/knowledge.
 | `needs` | `bluetooth`, `esphome`, `infrared`, `matter`, `mqtt`, `zigbee`, `zwave` |
 | `limits` | `null` if there is nothing to warn about |
 | `roles` | Optional. The kinds of devices it suits, such as `camera` or `lock`. All of them if left out. |
+| `not_for` | Optional. The kinds of devices it does not suit |
+| `search` | Optional. The words that find what has to be bought, without a tag or a shop name |
+| `radios` | Optional, instead of `search`. The radios that work, such as `zigbee`. The words then come from the kind of device and from what the home has. |
+| `check` | Optional. What to check in the description before buying |
 | `warning` | Optional. What could go wrong. Required for alarms, sirens and smoke detectors. |
 | `after` | Optional. The ids that must come first in a plan |
 | `shared` | Optional. `true` when many brands use it, such as HomeKit |

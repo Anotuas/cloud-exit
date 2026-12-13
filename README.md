@@ -1,7 +1,7 @@
 # Cloud Exit (beta)
 
 > [!NOTE]
-> **Cloud Exit is in beta.** It is tested with automated tests and on a Home Assistant with made-up devices, not yet on many real homes. Expect some devices to be counted the wrong way, and changes between versions. It changes nothing in your home. Please [report what looks wrong](https://github.com/Anotuas/cloud-exit/issues/new?template=bug.yml).
+> **Cloud Exit is in beta.** It is tested with automated tests and on a Home Assistant with made-up devices, not yet on many real homes. Expect some devices to be counted the wrong way, and changes between versions. It changes nothing without your confirmation. Please [report what looks wrong](https://github.com/Anotuas/cloud-exit/issues/new?template=bug.yml).
 
 **What is left of your smart home when the cloud goes away, and what can you use instead?**
 
@@ -12,7 +12,8 @@ Cloud Exit is a Home Assistant integration. It finds the devices and automations
 - **See what goes dark.** Without the internet, which devices still answer, room by room?
 - **Follow a plan.** Each step says which devices to move, to what, what to do, what to get first and the score you reach. The steps that bring the most for the least effort come first.
 - **Start with what you have.** The plan takes into account your Zigbee, Z-Wave or Bluetooth adapters, the integrations you already use, and the devices that Home Assistant has already found on your network.
-- **Keep your automations.** Each step lists the entity IDs that your automations use. Give them to the new entities, and the automations keep working.
+- **Know what to buy, if anything.** The plan lists the hardware it needs, with the words to search for and what to check before you pay. The words suit your home: a Zigbee sensor if you have a Zigbee adapter.
+- **Keep your automations.** Once a light or an outlet also works locally, one button puts it in the place of its cloud version. Automations, scenes and dashboards follow as they are, and another button goes back. For other devices, each step lists the entity IDs to carry over.
 - **Decide for yourself.** Some things are fine in the cloud. Set a step aside, and the plan adapts.
 - **See shutdowns coming.** Cloud Exit warns you when a vendor has announced the end of a service you use.
 - **Follow your progress.** Three sensors for your dashboards: independence score, devices and automations relying on the cloud.
@@ -43,18 +44,37 @@ To install it by hand, copy `custom_components/cloud_exit` into the `custom_comp
 ## Safe by design
 
 - It makes **no network request**. The alternatives come with each release, in a [file you can read](custom_components/cloud_exit/data/knowledge.json).
-- It **changes nothing in your home**: no device, no entity, no setting. The only thing it saves is the list of steps you set aside, in your own Home Assistant profile.
+- It **changes nothing without your confirmation**. Only the hand-over does, for the lights and outlets that you choose, after a list of what will change. It deletes nothing, and can be undone.
 - It **installs nothing itself**. Its buttons open Home Assistant's own pages, which ask for your confirmation.
 - It has **no third-party dependency**, and no password or key to enter.
 - Device names are shown to **administrators only**. Sensors and diagnostics hold figures and integration names.
 
 Automated tests guard these promises. [SECURITY.md](SECURITY.md) has the details.
 
+## Handing over to the local version
+
+When a light or an outlet exists twice, once by the cloud and once locally, the panel offers to exchange them. It pairs them by serial number or address when both integrations give it, then by name. You can also choose yourself, for example after replacing the hardware.
+
+The local entity takes the entity ID, the name, the room, the labels and the voice assistant settings of the cloud one, which is renamed with `_cloud` and hidden. If anything fails on the way, everything goes back as it was.
+
+Cloud Exit refuses, and says why, when something would stop working: an automation that targets the device itself, a helper that would stay with the cloud version, or a local entity that is already used elsewhere.
+
+Good to know:
+
+- Only the light or the outlet is exchanged. The power measured by an outlet, for example, still comes from the cloud.
+- An automation that waits for the device to turn on or off may run once during the exchange.
+- The history stays with the version that recorded it.
+- In Apple Home, the device looks new: put it back in its room.
+- It cannot read your dashboards. If one already shows the local entity, update that card.
+- To finish, delete the cloud version in its integration. There is no way back after that, nor after removing Cloud Exit.
+
+Locks, alarms, covers and heating are left out for now: a mistake would cost more.
+
 ## Where the plan comes from
 
 No rule is written for a given home. For each device that relies on a cloud, Cloud Exit looks for a local way in this order:
 
-1. **What people know.** A [list](custom_components/cloud_exit/data/knowledge.json) of over 90 integrations and 85 local ways, each with its effort and its limits.
+1. **What people know.** A [list](custom_components/cloud_exit/data/knowledge.json) of over 90 integrations and 87 local ways, each with its effort and its limits.
 2. **What Home Assistant knows.** Its own catalog tells whether the brand also has a local integration, by network, Bluetooth or infrared, or uses Matter, Zigbee or Z-Wave.
 3. **What the device is for.** If nothing else works, a lock can be replaced by a lock that works locally.
 
@@ -80,12 +100,14 @@ Cloud Exit relies on what each integration declares, so it works with any integr
 - It does not test your connection. "Local" means that Home Assistant talks to the device directly. Some of these devices still need the internet for setup, or for features such as maps.
 - A bridge does not always say how it reaches a device. When Home Assistant itself only knows a cloud access for that brand, the device is shown as "not known" and left out of the score.
 - Apps that only write statistics have no device to show. Cloud Exit knows ha-linky; others may be missing.
-- If you add a device a second time through a local integration, it can count twice until you remove the cloud one, because nothing links the two.
+- If you add a device a second time through a local integration, it can count twice until you hand over to the local one, or remove the cloud one.
 - In automations, it follows scripts, scenes, groups, areas, floors and labels. It does not analyse templates, notifications and other actions called by name.
 
 ## Missing an alternative?
 
 Adding one takes a few lines of JSON, no Python: see [CONTRIBUTING.md](CONTRIBUTING.md), or [suggest it in an issue](https://github.com/Anotuas/cloud-exit/issues/new?template=alternative.yml).
+
+Links to a shop are plain searches on the Amazon store of the country set in Home Assistant. Nobody earns a commission, and no brand paid to be here.
 
 Cloud Exit is a community project. It is not affiliated with Home Assistant or with the vendors it mentions. Check the instructions of each project before you change a firmware or open a device.
 

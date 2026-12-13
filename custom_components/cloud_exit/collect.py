@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import timedelta
+import re
 from typing import Any
 
 from homeassistant.components.automation import (
@@ -43,11 +45,14 @@ from homeassistant.loader import (
     async_get_integration_descriptions,
     async_get_integrations,
 )
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .engine import (
+    ASIDE,
     AutomationInfo,
     Catalog,
+    End,
     IntegrationInfo,
     Reach,
     Snapshot,
@@ -64,6 +69,10 @@ from .engine import (
 # Domains that say nothing about controlling a device: network presence and
 # firmware updates would otherwise count every phone and laptop as a device.
 SKIPPED_ENTITY_DOMAINS = {"device_tracker", "person", "update", "zone"}
+
+END_DOMAINS = {"light", "switch"}
+
+SILENT_AFTER = timedelta(minutes=15)
 
 FOUND_ON_NETWORK = {
     SOURCE_BLUETOOTH,
@@ -86,8 +95,17 @@ CAPABILITIES: dict[str, set[str]] = {
 }
 
 
-async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Snapshot:
-    """Take a snapshot of devices, entities and automations."""
+async def async_collect(
+    hass: HomeAssistant,
+    knowledge: Mapping[str, Any],
+    replaced: Collection[str] = (),
+    replacing: Collection[str] = (),
+) -> Snapshot:
+    """Take a snapshot of devices, entities and automations.
+
+    `replaced` and `replacing` are the registry ids of the entities that have
+    already been exchanged: the cloud ones, and the local ones.
+    """
     entries = {
         entry.entry_id: entry
         for entry in hass.config_entries.async_entries(
@@ -157,7 +175,14 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
             )
         return None
 
-    parts_seen = _by_device(hass, enabled, source_of)
+    exchanged = _set_aside(enabled, replaced)
+    counted = [
+        entity
+        for entity in enabled
+        if entity.id not in replaced
+        and (entity.device_id, entity.platform) not in exchanged
+    ]
+    parts_seen = _by_device(hass, counted, source_of)
     trackers = _trackers(entity_reg)
     unit_of: dict[str, str] = {}
 
@@ -236,19 +261,129 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
             )
         )
 
+    for device_id, _ in exchanged:
+        unit_of.setdefault(device_id, f"{ASIDE}{device_id}")
+
     return Snapshot(
         integrations=integrations,
         units=units,
         automations=_collect_automations(
             hass,
             source_of=source_of,
-            sources_by_device=parts_seen.sources,
+            sources_by_device=_by_device(hass, enabled, source_of).sources
+            if exchanged
+            else parts_seen.sources,
+            sources_by_area=parts_seen.sources,
             unit_of=unit_of,
         ),
         online={s.domain for s in entry_sources.values() if s.reach is Reach.ONLINE},
         capabilities=_capabilities(hass, domains, device_reg),
         catalog=catalog,
+        country=hass.config.country,
+        ends=[
+            End(
+                id=entity.id,
+                entity_id=entity.entity_id,
+                name=shown_name(hass, entity),
+                area=area_name(area_of(hass, entity)),
+                unit=unit_of[entity.device_id],
+                source=source,
+                marks=_marks(device_reg.async_get(entity.device_id)),
+                abilities=_abilities(entity),
+            )
+            for entity in counted
+            if is_end(entity)
+            and entity.id not in replacing
+            and entity.device_id in unit_of
+            and (source := source_of(entity))
+            and source.reach in (Reach.CLOUD, Reach.LOCAL)
+        ],
     )
+
+
+def is_end(entity: er.RegistryEntry) -> bool:
+    """Tell whether an entity is a light or an outlet that people use."""
+    return (
+        entity.domain in END_DOMAINS
+        and entity.entity_category is None
+        and entity.hidden_by is None
+        and entity.disabled_by is None
+        and entity.device_id is not None
+    )
+
+
+def _set_aside(
+    entities: Iterable[er.RegistryEntry], replaced: Collection[str]
+) -> set[tuple[str | None, str]]:
+    """Return the devices that nothing uses any more, with their integration.
+
+    A power strip stays until each of its outlets has been replaced.
+    """
+    if not replaced:
+        return set()
+    entities = list(entities)
+    found = {(e.device_id, e.platform) for e in entities if e.id in replaced}
+    found -= {
+        (e.device_id, e.platform)
+        for e in entities
+        if is_end(e) and e.id not in replaced
+    }
+    return {item for item in found if item[0]}
+
+
+def shown_name(hass: HomeAssistant, entity: er.RegistryEntry) -> str:
+    """Return the name that people see."""
+    if state := hass.states.get(entity.entity_id):
+        return state.name
+    if name := entity.name or entity.original_name:
+        return name
+    device = dr.async_get(hass).async_get(entity.device_id or "")
+    return (device and (device.name_by_user or device.name)) or entity.entity_id
+
+
+def area_of(hass: HomeAssistant, entity: er.RegistryEntry) -> str | None:
+    """Return the room of an entity, which is often the one of its device."""
+    if entity.area_id or not entity.device_id:
+        return entity.area_id
+    device_reg = dr.async_get(hass)
+    device = device_reg.async_get(entity.device_id)
+    if device and device.area_id is None and (parent := _parent(device)):
+        device = device_reg.async_get(parent)
+    return device.area_id if device else None
+
+
+def _parent(device: dr.DeviceEntry) -> str | None:
+    """Return the device that this one is a part of, since 2026.9."""
+    return getattr(device, "parent_device_id", None)
+
+
+def _marks(device: dr.DeviceEntry | None) -> frozenset[str]:
+    """Return what designates a device, written the same way by everyone."""
+    if device is None:
+        return frozenset()
+    values = [str(item[1]) for item in (*device.connections, *device.identifiers)]
+    values.append(device.serial_number or "")
+    marks = (re.sub(r"[^a-z0-9]", "", value.lower()) for value in values)
+    # A short one, such as "1" or "lamp", says nothing.
+    return frozenset(mark for mark in marks if len(mark) >= 8)
+
+
+def _abilities(entity: er.RegistryEntry) -> frozenset[str]:
+    """Return what a light can do besides being switched on and off."""
+    if entity.domain != "light":
+        return frozenset()
+    about = entity.capabilities or {}
+    modes = {str(mode) for mode in about.get("supported_color_modes") or ()}
+    found = set()
+    if modes - {"onoff", "unknown"}:
+        found.add("brightness")
+    if "color_temp" in modes:
+        found.add("color_temp")
+    if modes & {"hs", "rgb", "rgbw", "rgbww", "xy"}:
+        found.add("color")
+    if about.get("effect_list"):
+        found.add("effect")
+    return frozenset(found)
 
 
 @dataclass(slots=True)
@@ -280,13 +415,23 @@ def _by_device(
         if (device_id := entity.device_id) is None:
             found.orphans[(source.domain, entity.config_entry_id or "yaml")] = source
             continue
-        state = hass.states.get(entity.entity_id)
         found.sources.setdefault(device_id, set()).add(source)
         found.kinds.setdefault(device_id, set()).add(_kind(entity))
-        found.answers.setdefault(device_id, set()).add(
-            state is None or state.state != STATE_UNAVAILABLE
-        )
+        found.answers.setdefault(device_id, set()).add(_answers(hass, entity))
     return found
+
+
+def _answers(hass: HomeAssistant, entity: er.RegistryEntry) -> bool:
+    """Tell whether an entity answers, or stopped too recently to worry.
+
+    Everything is unavailable for a while when Home Assistant starts.
+    """
+    state = hass.states.get(entity.entity_id)
+    return (
+        state is None
+        or state.state != STATE_UNAVAILABLE
+        or dt_util.utcnow() - state.last_changed < SILENT_AFTER
+    )
 
 
 def _https(url: str | None) -> str | None:
@@ -464,7 +609,7 @@ def _physical_devices(device_reg: dr.DeviceRegistry) -> list[list[dr.DeviceEntry
     return list(groups.values())
 
 
-def _current_ids(device_reg: dr.DeviceRegistry, device_id: str) -> list[str]:
+def current_ids(device_reg: dr.DeviceRegistry, device_id: str) -> list[str]:
     """Return the ids behind one that may predate Home Assistant 2026.8.
 
     Automations can still hold the id of a device that was split since.
@@ -498,11 +643,31 @@ def _collect_automations(
     *,
     source_of: Callable[[er.RegistryEntry], Source | None],
     sources_by_device: Mapping[str, set[Source]],
+    sources_by_area: Mapping[str, set[Source]],
     unit_of: Mapping[str, str],
 ) -> list[AutomationInfo]:
     """Find what each enabled automation refers to, through scripts and groups."""
     entity_reg = er.async_get(hass)
     device_reg = dr.async_get(hass)
+
+    def labelled(labels: Iterable[str], devices: set[str]) -> list[str]:
+        """Return the entities that a label reaches, and add the devices.
+
+        It reaches neither the hidden entities nor the devices set aside.
+        """
+        entities: list[str] = []
+        for label in labels:
+            entities.extend(
+                entity.entity_id
+                for entity in er.async_entries_for_label(entity_reg, label)
+                if entity.hidden_by is None
+            )
+            devices |= {
+                device.id
+                for device in dr.async_entries_for_label(device_reg, label)
+                if device.id in sources_by_area
+            }
+        return entities
 
     def expand(entity_ids: Iterable[str]) -> tuple[set[str], set[str], set[str]]:
         """Follow scripts, scenes and groups. Return entities, devices, areas."""
@@ -526,14 +691,7 @@ def _collect_automations(
                         floors_in_script(hass, entity_id),
                     )
                 )
-                pending.extend(
-                    _labelled(
-                        entity_reg,
-                        device_reg,
-                        labels_in_script(hass, entity_id),
-                        devices,
-                    )
-                )
+                pending.extend(labelled(labels_in_script(hass, entity_id), devices))
             elif domain == "scene":
                 pending.extend(entities_in_scene(hass, entity_id))
             elif state := hass.states.get(entity_id):
@@ -546,11 +704,11 @@ def _collect_automations(
             continue
         automation = state.entity_id
         devices = set(devices_in_automation(hass, automation))
-        labelled = _labelled(
-            entity_reg, device_reg, labels_in_automation(hass, automation), devices
-        )
         entities, more_devices, areas = expand(
-            [*entities_in_automation(hass, automation), *labelled]
+            [
+                *entities_in_automation(hass, automation),
+                *labelled(labels_in_automation(hass, automation), devices),
+            ]
         )
         devices |= more_devices
         areas |= _areas(
@@ -575,7 +733,7 @@ def _collect_automations(
                     )
                     uses.add(Use(source.domain, unit, entity_id))
         for device_id in devices:
-            for current_id in _current_ids(device_reg, device_id):
+            for current_id in current_ids(device_reg, device_id):
                 found = sources_by_device.get(current_id, set())
                 direct |= found
                 uses |= {
@@ -587,7 +745,7 @@ def _collect_automations(
         indirect: set[Source] = set()
         for area_id in areas:
             for device in dr.async_entries_for_area(device_reg, area_id):
-                indirect |= sources_by_device.get(device.id, set())
+                indirect |= sources_by_area.get(device.id, set())
 
         result.append(
             AutomationInfo(
@@ -619,19 +777,3 @@ def _areas(
     for floor_id in floor_ids:
         areas |= {area.id for area in ar.async_entries_for_floor(area_reg, floor_id)}
     return areas
-
-
-def _labelled(
-    entity_reg: er.EntityRegistry,
-    device_reg: dr.DeviceRegistry,
-    labels: Iterable[str],
-    devices: set[str],
-) -> list[str]:
-    """Return the entities with a label, and add the labelled devices."""
-    entities: list[str] = []
-    for label in labels:
-        entities.extend(
-            e.entity_id for e in er.async_entries_for_label(entity_reg, label)
-        )
-        devices |= {d.id for d in dr.async_entries_for_label(device_reg, label)}
-    return entities

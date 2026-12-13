@@ -581,7 +581,11 @@
       ],
       "replace": [
         "local_standard"
-      ]
+      ],
+      "search": {
+        "en": "smart door lock",
+        "fr": "serrure connectée"
+      }
     },
     {
       "id": "vacuum",
@@ -631,6 +635,13 @@
       ],
       "replace": [
         "local_standard"
+      ],
+      "search": {
+        "en": "thermostat",
+        "fr": "thermostat"
+      },
+      "not_by": [
+        "infrared"
       ]
     },
     {
@@ -642,7 +653,10 @@
         "climate",
         "climate.water_heaters"
       ],
-      "replace": []
+      "replace": [],
+      "not_by": [
+        "infrared"
+      ]
     },
     {
       "id": "air_treatment",
@@ -684,7 +698,11 @@
       "replace": [
         "local_relay",
         "local_standard"
-      ]
+      ],
+      "search": {
+        "en": "shutter module",
+        "fr": "module volet roulant"
+      }
     },
     {
       "id": "valve",
@@ -698,7 +716,11 @@
       "replace": [
         "opensprinkler",
         "local_standard"
-      ]
+      ],
+      "search": {
+        "en": "water valve",
+        "fr": "vanne d'eau"
+      }
     },
     {
       "id": "media",
@@ -727,7 +749,11 @@
       "replace": [
         "local_standard",
         "local_relay"
-      ]
+      ],
+      "search": {
+        "en": "light bulb",
+        "fr": "ampoule"
+      }
     },
     {
       "id": "siren",
@@ -739,7 +765,11 @@
       ],
       "replace": [
         "local_standard"
-      ]
+      ],
+      "search": {
+        "en": "siren",
+        "fr": "sirène"
+      }
     },
     {
       "id": "smoke",
@@ -751,7 +781,15 @@
       "categories": [],
       "replace": [
         "local_standard"
-      ]
+      ],
+      "search": {
+        "en": "smoke detector",
+        "fr": "détecteur de fumée"
+      },
+      "check": {
+        "en": "Choose a model certified for your country, which also sounds by itself, without Home Assistant.",
+        "fr": "Prenez un modèle certifié pour votre pays, qui sonne aussi tout seul, sans Home Assistant."
+      }
     },
     {
       "id": "leak",
@@ -763,7 +801,11 @@
       ],
       "replace": [
         "local_sensor"
-      ]
+      ],
+      "search": {
+        "en": "water leak sensor",
+        "fr": "détecteur de fuite d'eau"
+      }
     },
     {
       "id": "contact",
@@ -778,7 +820,11 @@
       ],
       "replace": [
         "local_sensor"
-      ]
+      ],
+      "search": {
+        "en": "door window sensor",
+        "fr": "capteur d'ouverture porte fenêtre"
+      }
     },
     {
       "id": "motion",
@@ -793,7 +839,11 @@
       ],
       "replace": [
         "local_sensor"
-      ]
+      ],
+      "search": {
+        "en": "motion sensor",
+        "fr": "détecteur de mouvement"
+      }
     },
     {
       "id": "plug",
@@ -806,7 +856,11 @@
       "replace": [
         "local_standard",
         "local_relay"
-      ]
+      ],
+      "search": {
+        "en": "smart plug",
+        "fr": "prise connectée"
+      }
     },
     {
       "id": "energy",
@@ -853,7 +907,11 @@
       ],
       "replace": [
         "local_sensor"
-      ]
+      ],
+      "search": {
+        "en": "temperature humidity sensor",
+        "fr": "capteur température humidité"
+      }
     }
   ],
   "appliance_categories": [
@@ -872,7 +930,15 @@
         "en": "Use the Bluetooth of your machine, a USB adapter, or an ESP32 board as a relay if the device is far away.",
         "fr": "Utilisez le Bluetooth de votre machine, une clé USB, ou une carte ESP32 comme relais si l'appareil est loin."
       },
-      "url": "https://www.home-assistant.io/integrations/bluetooth/"
+      "url": "https://www.home-assistant.io/integrations/bluetooth/",
+      "search": {
+        "en": "USB Bluetooth adapter",
+        "fr": "clé USB Bluetooth"
+      },
+      "check": {
+        "en": "Choose a model that Home Assistant lists as supported.",
+        "fr": "Prenez un modèle que Home Assistant indique comme compatible."
+      }
     },
     "esphome": {
       "buy": false,
@@ -896,7 +962,15 @@
         "en": "Place an infrared emitter that Home Assistant supports in sight of the device.",
         "fr": "Placez un émetteur infrarouge pris en charge par Home Assistant face à l'appareil."
       },
-      "url": "https://www.home-assistant.io/integrations/infrared/"
+      "url": "https://www.home-assistant.io/integrations/infrared/",
+      "search": {
+        "en": "ESP32 infrared transmitter",
+        "fr": "émetteur infrarouge ESP32"
+      },
+      "check": {
+        "en": "Choose a model that Home Assistant lists as supported.",
+        "fr": "Prenez un modèle que Home Assistant indique comme compatible."
+      }
     },
     "matter": {
       "buy": false,
@@ -932,7 +1006,15 @@
         "en": "Plug in a Zigbee adapter, such as Home Assistant Connect ZBT-2, then add the integration that Home Assistant offers.",
         "fr": "Branchez une clé Zigbee, comme Home Assistant Connect ZBT-2, puis ajoutez l'intégration que Home Assistant propose."
       },
-      "url": "https://www.home-assistant.io/connect/zbt-2/"
+      "url": "https://www.home-assistant.io/connect/zbt-2/",
+      "search": {
+        "en": "Zigbee USB adapter coordinator",
+        "fr": "clé USB Zigbee coordinateur"
+      },
+      "check": {
+        "en": "Choose a model that ZHA or Zigbee2MQTT supports.",
+        "fr": "Prenez un modèle pris en charge par ZHA ou Zigbee2MQTT."
+      }
     },
     "zwave": {
       "buy": true,
@@ -944,7 +1026,66 @@
         "en": "Plug in a Z-Wave adapter, such as Home Assistant Connect ZWA-2, then add the integration that Home Assistant offers.",
         "fr": "Branchez une clé Z-Wave, comme Home Assistant Connect ZWA-2, puis ajoutez l'intégration que Home Assistant propose."
       },
-      "url": "https://www.home-assistant.io/connect/zwa-2/"
+      "url": "https://www.home-assistant.io/connect/zwa-2/",
+      "search": {
+        "en": "Z-Wave 800 USB stick",
+        "fr": "clé USB Z-Wave 800"
+      },
+      "check": {
+        "en": "Take the version for your region: radio frequencies differ from one to another.",
+        "fr": "Prenez la version de votre région : les fréquences radio changent de l'une à l'autre."
+      }
+    }
+  },
+  "shop": {
+    "name": "Amazon",
+    "default": "https://www.amazon.com/s?k=",
+    "countries": {
+      "AE": "https://www.amazon.ae/s?k=",
+      "AT": "https://www.amazon.de/s?k=",
+      "AU": "https://www.amazon.com.au/s?k=",
+      "BE": "https://www.amazon.com.be/s?k=",
+      "BG": "https://www.amazon.de/s?k=",
+      "BR": "https://www.amazon.com.br/s?k=",
+      "CA": "https://www.amazon.ca/s?k=",
+      "CH": "https://www.amazon.de/s?k=",
+      "CZ": "https://www.amazon.de/s?k=",
+      "DE": "https://www.amazon.de/s?k=",
+      "DK": "https://www.amazon.de/s?k=",
+      "EE": "https://www.amazon.de/s?k=",
+      "EG": "https://www.amazon.eg/s?k=",
+      "ES": "https://www.amazon.es/s?k=",
+      "FI": "https://www.amazon.de/s?k=",
+      "FR": "https://www.amazon.fr/s?k=",
+      "GB": "https://www.amazon.co.uk/s?k=",
+      "GR": "https://www.amazon.de/s?k=",
+      "HR": "https://www.amazon.de/s?k=",
+      "HU": "https://www.amazon.de/s?k=",
+      "IE": "https://www.amazon.ie/s?k=",
+      "IN": "https://www.amazon.in/s?k=",
+      "IT": "https://www.amazon.it/s?k=",
+      "JP": "https://www.amazon.co.jp/s?k=",
+      "LI": "https://www.amazon.de/s?k=",
+      "LT": "https://www.amazon.de/s?k=",
+      "LU": "https://www.amazon.fr/s?k=",
+      "LV": "https://www.amazon.de/s?k=",
+      "MC": "https://www.amazon.fr/s?k=",
+      "MX": "https://www.amazon.com.mx/s?k=",
+      "NL": "https://www.amazon.nl/s?k=",
+      "NO": "https://www.amazon.de/s?k=",
+      "NZ": "https://www.amazon.com.au/s?k=",
+      "PL": "https://www.amazon.pl/s?k=",
+      "PT": "https://www.amazon.es/s?k=",
+      "RO": "https://www.amazon.de/s?k=",
+      "SA": "https://www.amazon.sa/s?k=",
+      "SE": "https://www.amazon.se/s?k=",
+      "SG": "https://www.amazon.sg/s?k=",
+      "SI": "https://www.amazon.de/s?k=",
+      "SK": "https://www.amazon.de/s?k=",
+      "SM": "https://www.amazon.it/s?k=",
+      "TR": "https://www.amazon.com.tr/s?k=",
+      "VA": "https://www.amazon.it/s?k=",
+      "ZA": "https://www.amazon.co.za/s?k="
     }
   },
   "alternatives": {
@@ -955,6 +1096,12 @@
       "url": "https://www.home-assistant.io/integrations/homekit_controller/",
       "effort": 1,
       "needs": [],
+      "not_for": [
+        "vacuum",
+        "mower",
+        "water_heater",
+        "energy"
+      ],
       "setup": {
         "en": "Remove the device from Apple Home if it is paired there, then add it in Home Assistant with its HomeKit code.",
         "fr": "Retirez l'appareil d'Apple Maison s'il y est associé, puis ajoutez-le dans Home Assistant avec son code HomeKit."
@@ -974,6 +1121,12 @@
       "needs": [
         "matter"
       ],
+      "not_for": [
+        "alarm",
+        "camera",
+        "mower",
+        "garage"
+      ],
       "setup": {
         "en": "Share the device from the vendor app with a Matter code, then add it in Home Assistant.",
         "fr": "Partagez l'appareil depuis l'application de la marque avec un code Matter, puis ajoutez-le dans Home Assistant."
@@ -992,6 +1145,10 @@
       "effort": 1,
       "needs": [
         "bluetooth"
+      ],
+      "roles": [
+        "lock",
+        "contact"
       ],
       "setup": {
         "en": "Keep the cloud integration to fetch the offline key, then control the lock over Bluetooth.",
@@ -1219,6 +1376,9 @@
       "url": "https://github.com/make-all/tuya-local",
       "effort": 2,
       "needs": [],
+      "not_for": [
+        "camera"
+      ],
       "setup": {
         "en": "Sign in once with the Smart Life app to fetch each device's local key. Control then stays on your network.",
         "fr": "Connectez-vous une fois avec l'application Smart Life pour récupérer la clé locale de chaque appareil. Le pilotage reste ensuite sur votre réseau."
@@ -1236,6 +1396,9 @@
       "url": "https://github.com/xZetsubou/hass-localtuya",
       "effort": 2,
       "needs": [],
+      "not_for": [
+        "camera"
+      ],
       "setup": {
         "en": "Same principle as Tuya Local, with manual mapping for devices that have no profile yet.",
         "fr": "Même principe que Tuya Local, avec un réglage manuel pour les appareils sans profil."
@@ -1253,6 +1416,9 @@
       "url": "https://github.com/mbillow/localthings",
       "effort": 2,
       "needs": [],
+      "not_for": [
+        "camera"
+      ],
       "setup": {
         "en": "Enter the appliance's IP address. No cloud account is needed for most appliances.",
         "fr": "Saisissez l'adresse IP de l'appareil. La plupart ne demandent aucun compte cloud."
@@ -1328,6 +1494,10 @@
       "limits": {
         "en": "The cloud access point cannot be used as a local hub by this integration.",
         "fr": "Cette intégration n'utilise pas le point d'accès cloud comme centrale locale."
+      },
+      "search": {
+        "en": "Homematic IP CCU3",
+        "fr": "Homematic IP CCU3"
       }
     },
     "homematicip_hcu": {
@@ -1345,6 +1515,10 @@
       "limits": {
         "en": "Needs the HCU hub.",
         "fr": "Nécessite la centrale HCU."
+      },
+      "search": {
+        "en": "Homematic IP Home Control Unit",
+        "fr": "Homematic IP Home Control Unit"
       }
     },
     "solaredge_modbus": {
@@ -1379,6 +1553,14 @@
       "limits": {
         "en": "Check that your inverter model is listed.",
         "fr": "Vérifiez que votre modèle d'onduleur est listé."
+      },
+      "search": {
+        "en": "USB RS485 adapter",
+        "fr": "adaptateur USB RS485"
+      },
+      "check": {
+        "en": "The guide says which connection suits your inverter.",
+        "fr": "Le guide précise quelle liaison convient à votre onduleur."
       }
     },
     "solax_modbus": {
@@ -1396,6 +1578,14 @@
       "limits": {
         "en": "Supports some AlphaESS, Growatt, Solis and other models, not only SolaX.",
         "fr": "Prend en charge certains modèles AlphaESS, Growatt, Solis et autres, pas seulement SolaX."
+      },
+      "search": {
+        "en": "USB RS485 adapter",
+        "fr": "adaptateur USB RS485"
+      },
+      "check": {
+        "en": "The guide says which connection suits your inverter.",
+        "fr": "Le guide précise quelle liaison convient à votre onduleur."
       }
     },
     "huawei_solar": {
@@ -1430,6 +1620,14 @@
       "limits": {
         "en": "Check that your inverter model is listed.",
         "fr": "Vérifiez que votre modèle d'onduleur est listé."
+      },
+      "search": {
+        "en": "USB RS485 adapter",
+        "fr": "adaptateur USB RS485"
+      },
+      "check": {
+        "en": "The guide says which connection suits your inverter.",
+        "fr": "Le guide précise quelle liaison convient à votre onduleur."
       }
     },
     "ocpp": {
@@ -1544,6 +1742,9 @@
       "url": "https://github.com/krahabb/meross_lan",
       "effort": 2,
       "needs": [],
+      "not_for": [
+        "camera"
+      ],
       "setup": {
         "en": "Talks to Meross devices over HTTP on your network. The app can keep working.",
         "fr": "Dialogue avec les appareils Meross en HTTP sur votre réseau. L'application peut continuer à fonctionner."
@@ -1830,6 +2031,12 @@
       "needs": [
         "mqtt"
       ],
+      "roles": [
+        "light",
+        "plug",
+        "cover",
+        "energy"
+      ],
       "setup": {
         "en": "Replace the firmware of the Wi-Fi chip.",
         "fr": "Remplacez le firmware de la puce Wi-Fi."
@@ -1846,6 +2053,12 @@
       "url": "https://github.com/tuya-cloudcutter/tuya-cloudcutter",
       "effort": 3,
       "needs": [],
+      "roles": [
+        "light",
+        "plug",
+        "cover",
+        "energy"
+      ],
       "setup": {
         "en": "Disconnect compatible Tuya devices from the cloud over Wi-Fi.",
         "fr": "Détachez du cloud les appareils Tuya compatibles, en Wi-Fi."
@@ -1933,7 +2146,15 @@
       "roles": [
         "air_conditioner",
         "heating"
-      ]
+      ],
+      "search": {
+        "en": "ESP32 board",
+        "fr": "carte ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
+      }
     },
     "panasonic_esphome": {
       "name": "esphome-panasonic-ac",
@@ -1955,7 +2176,15 @@
       "roles": [
         "air_conditioner",
         "heating"
-      ]
+      ],
+      "search": {
+        "en": "ESP32 board",
+        "fr": "carte ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
+      }
     },
     "toshiba_esphome": {
       "name": "esphome_toshiba_suzumi",
@@ -1977,7 +2206,15 @@
       "roles": [
         "air_conditioner",
         "heating"
-      ]
+      ],
+      "search": {
+        "en": "ESP32 board",
+        "fr": "carte ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
+      }
     },
     "haier_esphome": {
       "name": "haier-esphome",
@@ -1987,6 +2224,10 @@
       "needs": [
         "esphome"
       ],
+      "roles": [
+        "air_conditioner",
+        "heating"
+      ],
       "setup": {
         "en": "Replace the Wi-Fi module of the air conditioner with an ESP board.",
         "fr": "Remplacez le module Wi-Fi du climatiseur par une carte ESP."
@@ -1995,7 +2236,15 @@
         "en": "Air conditioners only, not other hOn appliances.",
         "fr": "Climatiseurs uniquement, pas les autres appareils hOn."
       },
-      "repo": "paveldn/haier-esphome"
+      "repo": "paveldn/haier-esphome",
+      "search": {
+        "en": "ESP32 board",
+        "fr": "carte ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
+      }
     },
     "econet_esphome": {
       "name": "esphome-econet",
@@ -2013,7 +2262,15 @@
         "en": "Rheem and compatible equipment.",
         "fr": "Équipements Rheem et compatibles."
       },
-      "repo": "esphome-econet/esphome-econet"
+      "repo": "esphome-econet/esphome-econet",
+      "search": {
+        "en": "ESP32 board",
+        "fr": "carte ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
+      }
     },
     "ems_esp": {
       "name": "EMS-ESP",
@@ -2092,7 +2349,15 @@
       },
       "roles": [
         "camera"
-      ]
+      ],
+      "search": {
+        "en": "IP camera ONVIF RTSP",
+        "fr": "caméra IP ONVIF RTSP"
+      },
+      "check": {
+        "en": "The description must mention ONVIF or RTSP. Without one of them, the camera may only work with its brand's app. For a doorbell, add that word to the search.",
+        "fr": "La fiche doit mentionner ONVIF ou RTSP. Sans l'un des deux, la caméra risque de ne marcher qu'avec l'application de sa marque. Pour une sonnette, ajoutez ce mot à la recherche."
+      }
     },
     "opensprinkler": {
       "name": "OpenSprinkler",
@@ -2105,7 +2370,11 @@
         "fr": "Remplacez le programmateur et gardez vos électrovannes."
       },
       "limits": null,
-      "repo": "OpenSprinkler/OpenSprinkler-Firmware"
+      "repo": "OpenSprinkler/OpenSprinkler-Firmware",
+      "search": {
+        "en": "OpenSprinkler",
+        "fr": "OpenSprinkler"
+      }
     },
     "zigbee_direct": {
       "name": {
@@ -2117,6 +2386,15 @@
       "effort": 2,
       "needs": [
         "zigbee"
+      ],
+      "not_for": [
+        "alarm",
+        "camera",
+        "vacuum",
+        "mower",
+        "air_conditioner",
+        "water_heater",
+        "media"
       ],
       "setup": {
         "en": "If the device is Zigbee, reset it and pair it with your own Zigbee adapter instead of the vendor hub.",
@@ -2140,7 +2418,16 @@
         "en": "When you replace it, pick a model that uses a local standard.",
         "fr": "Au moment de le remplacer, choisissez un modèle basé sur un standard local."
       },
-      "limits": null
+      "limits": null,
+      "radios": [
+        "zigbee",
+        "zwave",
+        "matter"
+      ],
+      "check": {
+        "en": "The description must mention this radio. A model with Wi-Fi only usually goes through its brand's cloud.",
+        "fr": "La fiche doit mentionner cette radio. Un modèle seulement Wi-Fi passe le plus souvent par le cloud de sa marque."
+      }
     },
     "teleinfo": {
       "name": "Teleinfo",
@@ -2156,6 +2443,10 @@
       "limits": {
         "en": "French meters in \"historique\" mode only. It reads live values and indexes, not past consumption.",
         "fr": "Compteurs en mode historique uniquement. Donne les mesures en direct et les index, pas l'historique passé."
+      },
+      "search": {
+        "en": "Linky TIC USB adapter",
+        "fr": "adaptateur USB téléinfo Linky TIC"
       }
     },
     "linkytic": {
@@ -2173,6 +2464,10 @@
       "limits": {
         "en": "Supports the \"historique\" and \"standard\" modes. Not for Zigbee modules.",
         "fr": "Gère les modes historique et standard. Pas pour les modules Zigbee."
+      },
+      "search": {
+        "en": "Linky TIC USB adapter",
+        "fr": "adaptateur USB téléinfo Linky TIC"
       }
     },
     "zlinky": {
@@ -2190,6 +2485,10 @@
       "limits": {
         "en": "The meter must be within reach of your Zigbee network.",
         "fr": "Le compteur doit être à portée de votre réseau Zigbee."
+      },
+      "search": {
+        "en": "ZLinky TIC Zigbee",
+        "fr": "ZLinky TIC Zigbee"
       }
     },
     "esphome_teleinfo": {
@@ -2210,6 +2509,14 @@
       "limits": {
         "en": "Needs a small interface circuit.",
         "fr": "Nécessite un petit circuit d'interface."
+      },
+      "search": {
+        "en": "ESP32 board",
+        "fr": "carte ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
       }
     },
     "roomba_local": {
@@ -2273,6 +2580,9 @@
       "url": "https://github.com/al-one/hass-xiaomi-miot",
       "effort": 2,
       "needs": [],
+      "not_for": [
+        "camera"
+      ],
       "setup": {
         "en": "In the settings of the integration, choose the \"Local\" connection mode.",
         "fr": "Dans les réglages de l'intégration, choisissez le mode de connexion « Local »."
@@ -2290,6 +2600,9 @@
       "url": "https://github.com/AlexxIT/XiaomiGateway3",
       "effort": 3,
       "needs": [],
+      "not_for": [
+        "camera"
+      ],
       "setup": {
         "en": "Control a Xiaomi or Aqara gateway, and the devices paired with it, over your network.",
         "fr": "Pilotez une passerelle Xiaomi ou Aqara, et les appareils qui lui sont associés, par votre réseau."
@@ -2350,8 +2663,7 @@
         "mqtt"
       ],
       "roles": [
-        "air_conditioner",
-        "heating"
+        "air_conditioner"
       ],
       "setup": {
         "en": "Replace the Wi-Fi adapter of the unit with this small module, plugged into its service port.",
@@ -2360,6 +2672,59 @@
       "limits": {
         "en": "For units with an S21 or X50 connector. The unit must be opened: switch it off at the breaker first.",
         "fr": "Pour les unités avec un connecteur S21 ou X50. Il faut ouvrir l'unité : coupez d'abord le disjoncteur."
+      }
+    },
+    "daikin_altherma": {
+      "name": "Daikin Altherma",
+      "type": "hacs",
+      "domain": "daikin_altherma",
+      "repo": "tadasdanielius/daikin_altherma",
+      "url": "https://github.com/tadasdanielius/daikin_altherma",
+      "effort": 2,
+      "needs": [],
+      "roles": [
+        "heating",
+        "water_heater",
+        "air_conditioner"
+      ],
+      "setup": {
+        "en": "Add the LAN adapter of the heat pump by its IP address.",
+        "fr": "Ajoutez l'adaptateur réseau de la pompe à chaleur par son adresse IP."
+      },
+      "limits": {
+        "en": "For Altherma heat pumps with a BRP069A62 adapter, and probably a BRP069A61. Adapters that only work through the cloud are not supported.",
+        "fr": "Pour les pompes à chaleur Altherma avec un adaptateur BRP069A62, et sans doute BRP069A61. Les adaptateurs qui ne passent que par le cloud ne conviennent pas."
+      }
+    },
+    "espaltherma": {
+      "name": "ESPAltherma",
+      "type": "firmware",
+      "repo": "raomin/ESPAltherma",
+      "url": "https://github.com/raomin/ESPAltherma",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "roles": [
+        "heating",
+        "water_heater",
+        "air_conditioner"
+      ],
+      "setup": {
+        "en": "Connect an ESP32 board to the X10A port of the heat pump.",
+        "fr": "Reliez une carte ESP32 au port X10A de la pompe à chaleur."
+      },
+      "limits": {
+        "en": "For Altherma heat pumps. It mostly reads: as an option, it can also switch the heat pump on and off. The unit must be opened: switch it off at the breaker first.",
+        "fr": "Pour les pompes à chaleur Altherma. Il sert surtout à lire : en option, il peut aussi allumer et éteindre la pompe à chaleur. Il faut ouvrir l'unité : coupez d'abord le disjoncteur."
+      },
+      "search": {
+        "en": "M5StickC ESP32",
+        "fr": "M5StickC ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
       }
     },
     "climate_ir": {
@@ -2383,6 +2748,14 @@
       "limits": {
         "en": "It works one way: Home Assistant does not see changes made with the remote control, unless you add a receiver.",
         "fr": "À sens unique : Home Assistant ne voit pas les changements faits avec la télécommande, sauf si vous ajoutez un récepteur."
+      },
+      "search": {
+        "en": "ESP32 infrared transmitter",
+        "fr": "émetteur infrarouge ESP32"
+      },
+      "check": {
+        "en": "The guide says which board and cable to choose.",
+        "fr": "Le guide précise quelle carte et quel câble prendre."
       }
     },
     "zwave_direct": {
@@ -2395,6 +2768,15 @@
       "effort": 2,
       "needs": [
         "zwave"
+      ],
+      "not_for": [
+        "alarm",
+        "camera",
+        "vacuum",
+        "mower",
+        "air_conditioner",
+        "water_heater",
+        "media"
       ],
       "setup": {
         "en": "If the device is Z-Wave, exclude it from the vendor's hub, then include it with your own Z-Wave adapter.",
@@ -2427,6 +2809,15 @@
       "limits": {
         "en": "Needs the matching adapter, if you do not have one yet.",
         "fr": "Demande la clé correspondante, si vous n'en avez pas encore."
+      },
+      "radios": [
+        "zigbee",
+        "zwave",
+        "matter"
+      ],
+      "check": {
+        "en": "The description must mention this radio. A model with Wi-Fi only usually goes through its brand's cloud.",
+        "fr": "La fiche doit mentionner cette radio. Un modèle seulement Wi-Fi passe le plus souvent par le cloud de sa marque."
       }
     },
     "local_relay": {
@@ -2451,6 +2842,14 @@
       "limits": {
         "en": "Mains voltage: have it done by an electrician if you are not at ease. Gates and garage doors must keep their safety sensors.",
         "fr": "Tension secteur : faites appel à un électricien si vous n'êtes pas à l'aise. Portails et portes de garage doivent garder leurs capteurs de sécurité."
+      },
+      "search": {
+        "en": "Shelly relay",
+        "fr": "relais Shelly"
+      },
+      "check": {
+        "en": "For a cover, a gate or a garage door, choose a model made for motors.",
+        "fr": "Pour un volet, un portail ou une porte de garage, prenez un modèle prévu pour les moteurs."
       }
     },
     "vacuum_local": {
@@ -2472,6 +2871,14 @@
       "limits": {
         "en": "Matter only covers the basic functions, such as start, stop and rooms.",
         "fr": "Matter ne couvre que les fonctions de base, comme le départ, l'arrêt et les pièces."
+      },
+      "search": {
+        "en": "robot vacuum Matter",
+        "fr": "robot aspirateur Matter"
+      },
+      "check": {
+        "en": "The description must mention Matter. For Valetudo, start from its own list of robots.",
+        "fr": "La fiche doit mentionner Matter. Pour Valetudo, partez de sa propre liste de robots."
       }
     },
     "energy_local": {
@@ -2493,6 +2900,10 @@
       "limits": {
         "en": "Goes into the electrical panel: have it done by an electrician. It measures, but does not control the equipment.",
         "fr": "S'installe dans le tableau électrique : faites appel à un électricien. Il mesure, mais ne pilote pas l'équipement."
+      },
+      "search": {
+        "en": "Shelly EM energy meter",
+        "fr": "Shelly EM compteur d'énergie"
       }
     },
     "airgradient": {
@@ -2603,8 +3014,15 @@
     "daikin_onecta": {
       "alternatives": [
         "daikin",
-        "faikout"
-      ]
+        "faikout",
+        "daikin_altherma",
+        "espaltherma"
+      ],
+      "only": {
+        "daikin": [
+          "air_conditioner"
+        ]
+      }
     },
     "decora_wifi": {
       "alternatives": [

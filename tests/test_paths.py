@@ -233,5 +233,11 @@ async def test_the_bridge_is_named(hass: HomeAssistant, entry: MockConfigEntry) 
     report = await setup(hass, entry)
     assert report["devices"][0]["via"] == ["Ring (MQTT)"]
     assert report["paths"] == [
-        {"domain": "ring", "through": "mqtt", "reach": "cloud", "devices": 1}
+        {
+            "domain": "ring",
+            "through": "mqtt",
+            "reach": "cloud",
+            "devices": 1,
+            "silent": 0,
+        }
     ]

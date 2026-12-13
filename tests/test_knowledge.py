@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
+import re
 
 import pytest
 import voluptuous as vol
@@ -97,3 +98,10 @@ def test_bridge_without_integration_is_rejected(knowledge) -> None:
     broken["bridges"][0]["integration"] = "not_there"
     with pytest.raises(vol.Invalid):
         validate_knowledge(broken)
+
+
+def test_shop_links_are_plain_searches(knowledge) -> None:
+    """No tag and no tracking: only the words are added."""
+    shop = knowledge["shop"]
+    for url in (shop["default"], *shop["countries"].values()):
+        assert re.fullmatch(r"https://www\.amazon\.[a-z.]+/s\?k=", url), url

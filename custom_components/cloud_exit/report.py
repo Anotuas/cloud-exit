@@ -17,6 +17,7 @@ from .engine import (
     compute_score,
     unit_reach,
 )
+from .pairs import find_pairs
 from .plan import build_plan
 
 
@@ -153,6 +154,12 @@ def build_report(
         for source in unit.sources
         if source.reach is reaches[unit.id]
     )
+    silent = Counter(
+        (source.domain, source.through or "", reaches[unit.id].value)
+        for unit in snapshot.units
+        for source in unit.sources
+        if unit.silent and source.reach is reaches[unit.id]
+    )
     return {
         "score": score,
         "counts": {
@@ -182,6 +189,7 @@ def build_report(
             if reaches[unit.id] in shown
         ],
         "plan": plan,
+        "swap": find_pairs(snapshot, knowledge),
         "integrations": integrations,
         "automations": automations,
         "shutdowns": shutdowns,
@@ -194,8 +202,14 @@ def build_report(
             key=str.casefold,
         ),
         "paths": [
-            {"domain": domain, "through": through, "reach": reach, "devices": devices}
-            for (domain, through, reach), devices in sorted(paths.items())
+            {
+                "domain": path[0],
+                "through": path[1],
+                "reach": path[2],
+                "devices": devices,
+                "silent": silent[path],
+            }
+            for path, devices in sorted(paths.items())
         ],
         "knowledge_updated": knowledge["updated"],
     }

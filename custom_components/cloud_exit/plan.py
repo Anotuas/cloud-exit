@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .engine import (
+    ASIDE,
     IntegrationInfo,
     Reach,
     Snapshot,
@@ -37,6 +38,7 @@ WEIGHTS = {1: 1.0, 2: 2.0, 3: 3.5, 4: 6.0}
 
 # Routes found in the catalog: the effort depends on how the device is reached.
 CONNECTION_EFFORT = {"network": 2, "bluetooth": 2, "homekit": 2, "matter": 2}
+RADIO_NAMES = {"matter": "Matter", "zigbee": "Zigbee", "zwave": "Z-Wave"}
 STANDARD_ROUTES = {
     "matter": "matter",
     "zigbee": "zigbee_direct",
@@ -74,11 +76,29 @@ class Step:
     units: list[Unit] = field(default_factory=list)
     roles: list[str] = field(default_factory=list)
     options: dict[str, Route] = field(default_factory=dict)
+    # What to buy for each route, with how many of them.
+    shop: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
 
     @property
     def id(self) -> str:
         """Return an id that stays the same from one day to the next."""
         return f"{self.domain}/{self.route.id}"
+
+    def add(self, unit: Unit, role: str, routes: Iterable[Route]) -> None:
+        """Add a device, and what each of its routes asks to buy."""
+        self.units.append(unit)
+        self.roles.append(role)
+        for route in routes:
+            if route.id != self.route.id:
+                self.options.setdefault(route.id, route)
+            if shop := route.data["shop"]:
+                items = self.shop.setdefault(route.id, {})
+                item = items.setdefault(shop["search"]["en"], {**shop, "count": 0})
+                item["count"] += 1
+
+    def to_buy(self, route: Route) -> list[dict[str, Any]]:
+        """Return what a route asks to buy for the devices of this step."""
+        return list(self.shop.get(route.id, {}).values())
 
 
 class Planner:
@@ -151,13 +171,21 @@ class Planner:
         def add(key: str, tier: int) -> None:
             item = self.knowledge["alternatives"][key]
             roles = only.get(key) or item.get("roles")
-            if key in found or (roles and role not in (*roles, OTHER)):
+            if (
+                key in found
+                or role in item.get("not_for", ())
+                or (roles and role not in (*roles, OTHER))
+            ):
                 return
-            found[key] = self._listed(key, item, tier, domain, unit)
+            found[key] = self._listed(key, item, tier, domain, unit, role=role)
 
         for key in info.get("alternatives", ()):
             add(key, LISTED)
-        domains = {route.data["domain"] for route in found.values()}
+        # Those left out do not suit this device: the catalog must not add them back.
+        domains = {
+            self.knowledge["alternatives"][key].get("domain")
+            for key in info.get("alternatives", ())
+        }
         rule = self.knowledge["entry_rules"].get(domain)
         if rule and rule.get("mode", True) and domain not in domains:
             add("local_mode", LISTED)
@@ -188,10 +216,34 @@ class Planner:
         brands = {brand_key(unit.manufacturer or ""), brand_key(self.info(source).name)}
         return [n for n in names if any(b and b in n.casefold() for b in brands)]
 
+    def _shop(
+        self, item: Mapping[str, Any], role: str
+    ) -> tuple[dict[str, Any] | None, list[str]]:
+        """Return the words to search for, and the radio that they rely on."""
+        about = self.roles.get(role, {})
+        search, needs = item.get("search"), []
+        if (radios := item.get("radios")) and (words := about.get("search")):
+            has = self.snapshot.capabilities
+            radio = next((r for r in radios if r in has), radios[0])
+            search = {lang: f"{RADIO_NAMES[radio]} {w}" for lang, w in words.items()}
+            needs = [radio]
+        if not search:
+            return None, []
+        checks = [about.get("check") if needs else None, item.get("check")]
+        return {"search": search, "checks": [c for c in checks if c]}, needs
+
     def _listed(
-        self, key: str, item: Mapping[str, Any], tier: int, domain: str, unit: Unit
+        self,
+        key: str,
+        item: Mapping[str, Any],
+        tier: int,
+        domain: str,
+        unit: Unit,
+        *,
+        role: str,
     ) -> Route:
         """Build a route from the knowledge base."""
+        shop, radio = self._shop(item, role)
         target = item.get("domain")
         same = target == domain or item["type"] == "setting"
         shared = item.get("shared", False)
@@ -211,7 +263,7 @@ class Planner:
             key,
             tier,
             item["effort"],
-            item["needs"],
+            [*item["needs"], *radio],
             at_hand=bool(installed or seen),
             after=tuple(item.get("after", ())),
             data={
@@ -222,6 +274,7 @@ class Planner:
                 "setup": item["setup"],
                 "limits": item["limits"],
                 "warning": item.get("warning"),
+                "shop": shop,
                 "connection": None,
                 "installed": installed,
                 "found": seen,
@@ -249,6 +302,8 @@ class Planner:
                 ):
                     continue
                 connection = next(iter(part.get("connectivity", ())), "network")
+                if connection in self.roles[role].get("not_by", ()):
+                    continue
                 needs = (
                     [connection] if connection in self.knowledge["equipment"] else []
                 )
@@ -268,6 +323,7 @@ class Planner:
                         "setup": None,
                         "limits": None,
                         "warning": None,
+                        "shop": None,
                         "connection": connection,
                         "installed": installed,
                         "found": seen,
@@ -301,11 +357,37 @@ class Planner:
         )
 
 
-def _blockers(uses: Iterable[Use], units: Mapping[str, Unit]) -> set[str]:
-    """Return what an automation waits for: devices, or a whole integration."""
+def _blockers(
+    uses: Iterable[Use], units: Mapping[str, Unit], reaches: Mapping[str, Reach]
+) -> set[str]:
+    """Return what an automation waits for: devices, or a whole integration.
+
+    A device that also works locally is no reason to wait: see `_twins`.
+    """
     return {
-        use.unit if use.unit in units else f"integration:{use.domain}" for use in uses
+        use.unit
+        if use.unit and (use.unit in units or use.unit.startswith(ASIDE))
+        else _whole(use.domain)
+        for use in uses
+        if reaches.get(use.unit or "") is not Reach.LOCAL
     }
+
+
+def _whole(domain: str) -> str:
+    """Name what is left once every device of an integration has moved."""
+    return f"integration:{domain}"
+
+
+def _moved(done: set[str], units: Mapping[str, Unit]) -> set[str]:
+    """Return what no longer holds automations back."""
+    left = {
+        domain
+        for unit in units.values()
+        if unit.id not in done
+        for domain in cloud_domains(unit)
+    }
+    domains = {domain for unit in units.values() for domain in cloud_domains(unit)}
+    return done | {_whole(domain) for domain in domains - left}
 
 
 def _in_order(
@@ -376,20 +458,23 @@ def build_plan(
         _, domain, role, routes = min(found, key=lambda item: item[:2])
         step = Step(domain, routes[0])
         step = groups.setdefault(step.id, step)
-        step.units.append(unit)
-        step.roles.append(role)
-        step.options |= {r.id: r for r in routes[1:] if r.id not in step.options}
+        step.add(unit, role, routes)
 
     waiting = {
-        automation.entity_id: _blockers(automation.uses, units)
+        automation.entity_id: blockers
         for automation in snapshot.automations
-        if automation.uses
+        if (blockers := _blockers(automation.uses, units, reaches))
     }
     chosen = [step for step in groups.values() if step.id not in keep]
     steps = _in_order(chosen, waiting, knowledge["equipment"])
 
     result = []
     moved: set[str] = set()
+
+    def held() -> list[str]:
+        free = _moved(moved, units)
+        return [entity_id for entity_id, w in waiting.items() if w - free]
+
     for step in steps:
         moved |= {unit.id for unit in step.units}
         result.append(
@@ -398,7 +483,7 @@ def build_plan(
             | {
                 "score": compute_score(local + len(moved), len(units) - len(moved)),
                 "local": local + len(moved),
-                "automations_left": sum(bool(w - moved) for w in waiting.values()),
+                "automations_left": len(held()),
             }
         )
     step_of = {
@@ -417,8 +502,33 @@ def build_plan(
         "equipment": _equipment(steps, knowledge["equipment"]),
         "score": result[-1]["score"] if result else compute_score(local, len(units)),
         "local": local + len(moved),
-        "automations_left": sum(bool(w - moved) for w in waiting.values()),
+        "leftovers": _leftovers(planner, held()),
+        "shop": _shop(snapshot, knowledge),
     }
+
+
+def _shop(snapshot: Snapshot, knowledge: Mapping[str, Any]) -> dict[str, str]:
+    """Return the shop of the country that is set in Home Assistant."""
+    shop = knowledge["shop"]
+    url = shop["countries"].get(snapshot.country or "", shop["default"])
+    return {"name": shop["name"], "url": url}
+
+
+def _leftovers(planner: Planner, held: Collection[str]) -> list[dict[str, Any]]:
+    """Return the automations that still need the cloud once the plan is done."""
+    return sorted(
+        (
+            {
+                "name": automation.name,
+                "integrations": sorted(
+                    {planner.info(use.domain).name for use in automation.uses}
+                ),
+            }
+            for automation in planner.snapshot.automations
+            if automation.entity_id in held
+        ),
+        key=lambda item: item["name"].casefold(),
+    )
 
 
 def _stuck(planner: Planner, domain: str, unit: Unit) -> dict[str, Any]:
@@ -444,17 +554,18 @@ def _describe(planner: Planner, step: Step) -> dict[str, Any]:
         "note": planner.note(step.domain, step.roles),
         "roles": [{"id": role, "count": n} for role, n in counts.most_common()],
         "devices": sorted((unit.name for unit in step.units), key=str.casefold),
-        "route": _public(step.route),
-        "options": [_public(route) for route in options if route.id != step.route.id],
+        "route": _public(step.route, step),
+        "options": [_public(route, step) for route in options],
     }
 
 
-def _public(route: Route) -> dict[str, Any]:
+def _public(route: Route, step: Step) -> dict[str, Any]:
     """Return a route as sent to the panel."""
     return dict(route.data) | {
         "id": route.id,
         "effort": route.effort,
         "missing": list(route.missing),
+        "shop": step.to_buy(route),
     }
 
 

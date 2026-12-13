@@ -1,7 +1,8 @@
 """Cloud Exit: what stops when the cloud does, and what to use instead.
 
-The integration only reads the registries. It makes no network request, offers
-no action and exposes its report to administrators only.
+The integration reads the registries. It makes no network request, offers no
+action and exposes its report to administrators only. It changes one thing, when
+an administrator asks for it: which device stands behind a name. See `swap.py`.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from homeassistant.loader import async_get_integration
 from .const import DOMAIN, PANEL_ELEMENT, PANEL_FILE, PANEL_URL, STATIC_URL
 from .coordinator import CloudExitConfigEntry, CloudExitCoordinator
 from .knowledge import load_knowledge
+from .swap import Swaps
 from .websocket_api import async_register_commands
 
 PLATFORMS = [Platform.SENSOR]
@@ -74,3 +76,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloudExitConfigEntry) ->
 async def async_unload_entry(hass: HomeAssistant, entry: CloudExitConfigEntry) -> bool:
     """Unload Cloud Exit."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: CloudExitConfigEntry) -> None:
+    """Forget the exchanges. The devices stay as they are."""
+    await Swaps(hass).async_forget()

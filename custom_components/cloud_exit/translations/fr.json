@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Configurer Cloud Exit",
-        "description": "Cloud Exit lit vos appareils et vos automatisations pour montrer ce qui dépend du cloud et quelles alternatives locales existent. Rien ne sort de votre Home Assistant, et rien n'est modifié."
+        "description": "Cloud Exit lit vos appareils et vos automatisations pour montrer ce qui dépend du cloud et quelles alternatives locales existent. Rien ne sort de votre Home Assistant, et rien ne change sans votre confirmation."
       }
     },
     "abort": {

@@ -12,16 +12,28 @@ try:
     from pytest_homeassistant.common import (
         MockConfigEntry,
         MockModule,
+        MockPlatform,
         mock_integration,
+        mock_platform,
     )
 except ImportError:
     from pytest_homeassistant_custom_component.common import (
         MockConfigEntry,
         MockModule,
+        MockPlatform,
         mock_integration,
+        mock_platform,
     )
 
-__all__ = ["MockConfigEntry", "MockModule", "add_device", "mock_integration", "setup"]
+__all__ = [
+    "MockConfigEntry",
+    "MockModule",
+    "MockPlatform",
+    "add_device",
+    "mock_integration",
+    "mock_platform",
+    "setup",
+]
 
 
 def add_device(hass: HomeAssistant, domain: str, name: str, **kwargs) -> dr.DeviceEntry:

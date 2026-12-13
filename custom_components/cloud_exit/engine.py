@@ -12,6 +12,9 @@ from enum import StrEnum
 import re
 from typing import Any
 
+# Stands for a device whose place was taken by a local one.
+ASIDE = "aside:"
+
 
 class Reach(StrEnum):
     """How Home Assistant reaches something."""
@@ -67,6 +70,25 @@ class Unit:
 
 
 @dataclass(frozen=True, slots=True)
+class End:
+    """A light or an outlet, as one integration provides it."""
+
+    id: str  # In the registry: it stays the same when the entity is renamed.
+    entity_id: str
+    name: str
+    area: str | None
+    unit: str
+    source: Source
+    marks: frozenset[str] = frozenset()  # Serial numbers and addresses.
+    abilities: frozenset[str] = frozenset()
+
+    @property
+    def domain(self) -> str:
+        """Return what kind of entity it is."""
+        return self.entity_id.partition(".")[0]
+
+
+@dataclass(frozen=True, slots=True)
 class Use:
     """Something that an automation refers to, reached by the cloud."""
 
@@ -114,6 +136,8 @@ class Snapshot:
     automations: list[AutomationInfo]
     online: set[str] = field(default_factory=set)
     capabilities: set[str] = field(default_factory=set)
+    country: str | None = None
+    ends: list[End] = field(default_factory=list)
     catalog: Catalog = field(default_factory=Catalog)
 
 

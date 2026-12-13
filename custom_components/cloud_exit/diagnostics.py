@@ -37,9 +37,18 @@ async def async_get_config_entry_diagnostics(
                 "score": step["score"],
                 "automations_left": step["automations_left"],
                 "found": len(step["route"]["found"]),
+                "missing": step["route"]["missing"],
             }
             for step in report["plan"]["steps"]
         ],
+        "leftovers": [item["integrations"] for item in report["plan"]["leftovers"]],
+        "twins": len(report["plan"]["twins"]),
+        "swap": {
+            "offers": len(report["swap"]["offers"]),
+            "matched": sorted(o["why"] for o in report["swap"]["offers"] if o["why"]),
+            "targets": len(report["swap"]["targets"]),
+            "done": len(report["swap"]["done"]),
+        },
         "stuck": sorted({s["domain"] for s in report["plan"]["stuck"]}),
         "shutdowns": [item["id"] for item in report["shutdowns"]],
     }
