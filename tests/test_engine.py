@@ -11,10 +11,10 @@ from custom_components.cloud_exit.engine import (
     Snapshot,
     Source,
     Unit,
-    build_report,
     classify,
     compute_score,
 )
+from custom_components.cloud_exit.report import build_report
 
 TUYA = Source("tuya", Reach.CLOUD)
 ZHA = Source("zha", Reach.LOCAL)
@@ -155,7 +155,8 @@ def test_gain_and_automations(knowledge) -> None:
     report = build_report(snapshot(units, automations), knowledge, "2026-12-13")
     assert report["score"] == 75
     (tuya,) = report["integrations"]
-    assert (tuya["devices"], tuya["automations"], tuya["gain"]) == (1, 1, 25)
+    assert (tuya["devices"], tuya["automations"]) == (1, 1)
+    assert [s["score"] for s in report["plan"]["steps"]] == [100]
     assert [a["status"] for a in report["automations"]] == [
         "cloud",
         "maybe",
@@ -163,40 +164,6 @@ def test_gain_and_automations(knowledge) -> None:
         "local",
     ]
     assert report["counts"]["automations_cloud"] == 1
-
-
-def test_alternatives_start_with_what_is_installed(knowledge) -> None:
-    units = [unit("A", TUYA)]
-    report = build_report(snapshot(units), knowledge, "2026-12-13")
-    efforts = [a["effort"] for a in report["integrations"][0]["alternatives"]]
-    assert efforts == sorted(efforts)
-
-    report = build_report(
-        snapshot(units, capabilities=["zigbee"], extra=["localtuya"]),
-        knowledge,
-        "2026-12-13",
-    )
-    alternatives = report["integrations"][0]["alternatives"]
-    assert alternatives[0]["id"] == "localtuya"
-    assert alternatives[0]["installed"]
-    zigbee = next(a for a in alternatives if a["id"] == "zigbee_direct")
-    assert zigbee["ready"] == ["zigbee"]
-    assert zigbee["missing"] == []
-    assert zigbee["action"] is None
-    assert alternatives[0]["action"] == {"type": "setup", "domain": "localtuya"}
-    tuya_local = next(a for a in alternatives if a["id"] == "tuya_local")
-    assert tuya_local["action"] == {
-        "type": "install",
-        "repository": "make-all/tuya-local",
-    }
-
-
-def test_unlisted_integration_is_reported_as_unknown(knowledge) -> None:
-    source = Source("newbrand", Reach.CLOUD)
-    report = build_report(snapshot([unit("A", source)]), knowledge, "2026-12-13")
-    (item,) = report["integrations"]
-    assert not item["known"]
-    assert item["alternatives"] == []
 
 
 def test_shutdown_notices(knowledge) -> None:

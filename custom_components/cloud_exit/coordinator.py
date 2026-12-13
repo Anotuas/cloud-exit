@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -11,7 +12,8 @@ from homeassistant.util import dt as dt_util
 
 from .collect import async_collect
 from .const import DOMAIN, LOGGER, UPDATE_INTERVAL
-from .engine import build_report
+from .engine import Snapshot
+from .report import build_report
 
 type CloudExitConfigEntry = ConfigEntry[CloudExitCoordinator]
 
@@ -20,6 +22,7 @@ class CloudExitCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Recompute the report from the registries. It never uses the network."""
 
     config_entry: CloudExitConfigEntry
+    snapshot: Snapshot
 
     def __init__(
         self,
@@ -39,5 +42,10 @@ class CloudExitCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Build a fresh report."""
-        snapshot = await async_collect(self.hass, self.knowledge)
-        return build_report(snapshot, self.knowledge, dt_util.now().date().isoformat())
+        self.snapshot = await async_collect(self.hass, self.knowledge)
+        return self.report()
+
+    def report(self, keep: Collection[str] = ()) -> dict[str, Any]:
+        """Build the report, without the steps that the user set aside."""
+        today = dt_util.now().date().isoformat()
+        return build_report(self.snapshot, self.knowledge, today, keep)

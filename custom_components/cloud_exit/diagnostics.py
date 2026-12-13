@@ -24,10 +24,22 @@ async def async_get_config_entry_diagnostics(
                 "custom": item["custom"],
                 "devices": item["devices"],
                 "automations": item["automations"],
-                "alternatives": [a["id"] for a in item["alternatives"]],
+                "alternatives": item["alternatives"],
             }
             for item in report["integrations"]
         ],
         "paths": report["paths"],
+        "plan": [
+            {
+                "id": step["id"],
+                "roles": step["roles"],
+                "devices": len(step["devices"]),
+                "score": step["score"],
+                "automations_left": step["automations_left"],
+                "found": len(step["route"]["found"]),
+            }
+            for step in report["plan"]["steps"]
+        ],
+        "stuck": sorted({s["domain"] for s in report["plan"]["stuck"]}),
         "shutdowns": [item["id"] for item in report["shutdowns"]],
     }

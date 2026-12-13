@@ -203,7 +203,7 @@ async def test_apps_that_only_write_statistics(
     report = await setup(hass, entry)
     assert reaches(report) == {"Linky": "cloud"}
     assert report["devices"][0]["via"] == ["Linky (ha-linky)"]
-    assert "teleinfo" in [a["id"] for a in report["integrations"][0]["alternatives"]]
+    assert "teleinfo" in report["integrations"][0]["alternatives"]
 
 
 async def test_bridged_devices_in_automations(
@@ -235,23 +235,3 @@ async def test_the_bridge_is_named(hass: HomeAssistant, entry: MockConfigEntry) 
     assert report["paths"] == [
         {"domain": "ring", "through": "mqtt", "reach": "cloud", "devices": 1}
     ]
-
-
-@pytest.mark.parametrize(
-    ("kind", "suggested"), [("alarm_control_panel", True), ("camera", False)]
-)
-async def test_an_alternative_only_for_some_devices(
-    hass: HomeAssistant, entry: MockConfigEntry, kind: str, suggested: bool
-) -> None:
-    """Do not talk about alarm sensors to someone who only has a doorbell."""
-    device = add_device(hass, "ring", "Ring device")
-    er.async_get(hass).async_get_or_create(
-        kind,
-        "ring",
-        "other",
-        config_entry=hass.config_entries.async_entries("ring")[0],
-        device_id=device.id,
-    )
-    report = await setup(hass, entry)
-    found = [a["id"] for a in report["integrations"][0]["alternatives"]]
-    assert ("ring_zwave" in found) is suggested

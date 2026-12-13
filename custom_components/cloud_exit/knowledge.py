@@ -17,8 +17,16 @@ import voluptuous as vol
 
 KNOWLEDGE_FILE = Path(__file__).parent / "data" / "knowledge.json"
 
-ALTERNATIVE_TYPES = ("core", "hacs", "server", "firmware", "radio", "hardware")
-NEEDS = ("bluetooth", "esphome", "matter", "mqtt", "zigbee", "zwave")
+ALTERNATIVE_TYPES = (
+    "setting",
+    "core",
+    "hacs",
+    "server",
+    "firmware",
+    "radio",
+    "hardware",
+)
+NEEDS = ("bluetooth", "esphome", "infrared", "matter", "mqtt", "zigbee", "zwave")
 
 
 def _https_url(value: Any) -> str:
@@ -51,7 +59,13 @@ _ALTERNATIVE = vol.Schema(
         vol.Required("url"): _https_url,
         vol.Required("effort"): vol.All(int, vol.Range(min=1, max=4)),
         vol.Required("needs"): [vol.In(NEEDS)],
-        vol.Optional("kinds"): vol.All([_SLUG], vol.Length(min=1)),
+        # The kinds of devices it is for. Any kind when left out.
+        vol.Optional("roles"): vol.All([_SLUG], vol.Length(min=1)),
+        # Comes after these ones in a plan.
+        vol.Optional("after"): vol.All([_SLUG], vol.Length(min=1)),
+        # Used by many brands, so finding one on the network is not enough.
+        vol.Optional("shared"): True,
+        vol.Optional("warning"): _LOCALIZED,
         vol.Required("setup"): _LOCALIZED,
         vol.Required("limits"): vol.Any(None, _LOCALIZED),
         vol.Optional("domain"): _SLUG,
@@ -77,6 +91,17 @@ _BRIDGE = vol.Schema(
     }
 )
 
+# What a device is for, from its entities. The first match wins.
+_KIND = vol.Match(r"^[a-z_]+(\.[a-z0-9_]+)?$")
+_ROLE = vol.Schema(
+    {
+        vol.Required("id"): _SLUG,
+        vol.Required("kinds"): vol.All([_KIND], vol.Length(min=1)),
+        vol.Required("categories"): [_CATEGORY],
+        vol.Required("replace"): [_SLUG],
+    }
+)
+
 _SCHEMA = vol.Schema(
     {
         vol.Required("schema"): 1,
@@ -97,7 +122,20 @@ _SCHEMA = vol.Schema(
                 vol.Exclusive("present", "test"): True,
                 vol.Required("then"): _REACH,
                 vol.Required("else"): _REACH,
+                # False when the local mode is more than a setting.
+                vol.Optional("mode"): False,
             }
+        },
+        vol.Required("roles"): vol.All([_ROLE], vol.Length(min=1)),
+        vol.Required("appliance_categories"): [_CATEGORY],
+        vol.Required("equipment"): {
+            vol.Required(need): {
+                vol.Required("buy"): bool,
+                vol.Required("name"): _LOCALIZED,
+                vol.Required("text"): _LOCALIZED,
+                vol.Required("url"): _https_url,
+            }
+            for need in NEEDS
         },
         vol.Required("alternatives"): {_SLUG: _ALTERNATIVE},
         vol.Required("integrations"): {
@@ -105,7 +143,11 @@ _SCHEMA = vol.Schema(
                 # For what is not an integration, such as an app.
                 vol.Optional("name"): _TEXT,
                 vol.Required("alternatives"): [_SLUG],
+                # Alternatives that only suit some of the devices of this brand.
+                vol.Optional("only"): {_SLUG: vol.All([_SLUG], vol.Length(min=1))},
                 vol.Optional("note"): _LOCALIZED,
+                # The kinds of devices that the note is about. All when left out.
+                vol.Optional("note_roles"): vol.All([_SLUG], vol.Length(min=1)),
             }
         },
         vol.Required("shutdowns"): [
@@ -129,10 +171,28 @@ _SCHEMA = vol.Schema(
 def validate_knowledge(raw: Any) -> dict[str, Any]:
     """Validate the structure and the cross references."""
     knowledge: dict[str, Any] = _SCHEMA(raw)
-    for domain, info in knowledge["integrations"].items():
-        for alternative in info["alternatives"]:
-            if alternative not in knowledge["alternatives"]:
-                raise vol.Invalid(f"{domain}: unknown alternative {alternative}")
+    known = knowledge["alternatives"].keys()
+    roles = {role["id"] for role in knowledge["roles"]}
+    used = {
+        domain: {*info["alternatives"], *info.get("only", {})}
+        for domain, info in knowledge["integrations"].items()
+    }
+    used |= {role["id"]: set(role["replace"]) for role in knowledge["roles"]}
+    used |= {
+        key: set(item.get("after", ()))
+        for key, item in knowledge["alternatives"].items()
+    }
+    for place, alternatives in used.items():
+        if unknown := alternatives - known:
+            raise vol.Invalid(f"{place}: unknown alternative {min(unknown)}")
+    covered = [item.get("roles", ()) for item in knowledge["alternatives"].values()]
+    covered += [
+        names
+        for info in knowledge["integrations"].values()
+        for names in (*info.get("only", {}).values(), info.get("note_roles", ()))
+    ]
+    if unknown := {name for names in covered for name in names} - roles:
+        raise vol.Invalid(f"unknown role {min(unknown)}")
     for bridge in knowledge["bridges"]:
         if "integration" in bridge and (
             bridge["integration"] not in knowledge["integrations"]

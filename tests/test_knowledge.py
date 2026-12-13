@@ -11,13 +11,23 @@ import voluptuous as vol
 
 from custom_components.cloud_exit.engine import Reach, classify
 from custom_components.cloud_exit.knowledge import validate_knowledge
+from custom_components.cloud_exit.plan import STANDARD_ROUTES
 import homeassistant
 
 
 def test_shipped_knowledge_is_valid(knowledge) -> None:
     assert len(knowledge["integrations"]) > 50
     used = {a for i in knowledge["integrations"].values() for a in i["alternatives"]}
+    used |= {a for role in knowledge["roles"] for a in role["replace"]}
+    used |= {*STANDARD_ROUTES.values(), "local_mode"}
     assert used == set(knowledge["alternatives"])
+
+
+def test_risky_routes_carry_a_warning(knowledge) -> None:
+    """Moving an alarm leaves the home without protection if it is done badly."""
+    for key, item in knowledge["alternatives"].items():
+        if {"alarm", "smoke", "siren"} & set(item.get("roles", ())):
+            assert item.get("warning"), key
 
 
 @pytest.mark.parametrize(

@@ -24,11 +24,20 @@ Everything is in [`knowledge.json`](custom_components/cloud_exit/data/knowledge.
 
 | Field | Values |
 | --- | --- |
-| `type` | `core`, `hacs`, `server`, `firmware`, `radio`, `hardware` |
+| `type` | `setting`, `core`, `hacs`, `server`, `firmware`, `radio`, `hardware` |
 | `effort` | 1: a setting. 2: a few steps. 3: some tinkering, a server or a firmware. 4: hardware to replace. |
-| `needs` | `bluetooth`, `esphome`, `matter`, `mqtt`, `zigbee`, `zwave` |
-| `kinds` | Optional. Only suggest it when the home has one of these entities, such as `alarm_control_panel` |
+| `needs` | `bluetooth`, `esphome`, `infrared`, `matter`, `mqtt`, `zigbee`, `zwave` |
 | `limits` | `null` if there is nothing to warn about |
+| `roles` | Optional. The kinds of devices it suits, such as `camera` or `lock`. All of them if left out. |
+| `warning` | Optional. What could go wrong. Required for alarms, sirens and smoke detectors. |
+| `after` | Optional. The ids that must come first in a plan |
+| `shared` | Optional. `true` when many brands use it, such as HomeKit |
+
+If it only suits some of the devices of one brand, use `only` in that integration: `"only": { "matter": ["heating"] }`. In the same way, `note_roles` limits a `note` to some kinds of devices.
+
+The kinds of devices are under `roles`. Each one lists the entities it is recognised by, and what can replace any device of that kind.
+
+You do not need to add a brand whose local integration comes with Home Assistant: its catalog is enough.
 
 If you do not speak French, write the English text twice and say so in the pull request.
 

@@ -108,7 +108,7 @@ async def test_custom_and_broken_integrations(
         "no_class device": "unknown",
     }
     assert report["integrations"][0]["custom"]
-    assert not report["integrations"][0]["known"]
+    assert len(report["plan"]["steps"]) == 1
 
 
 async def test_automations_through_scripts_groups_and_areas(
@@ -219,6 +219,99 @@ async def test_websocket_is_for_admins_only(
     response = await client.receive_json()
     assert not response["success"]
     assert response["error"]["code"] == "unauthorized"
+
+
+async def test_a_step_set_aside_over_the_websocket(
+    hass: HomeAssistant, entry: MockConfigEntry, hass_ws_client
+) -> None:
+    add_device(hass, "tuya", "Cloud Plug")
+    report = await setup(hass, entry)
+    (step,) = report["plan"]["steps"]
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "cloud_exit/report", "keep": [step["id"]]})
+    plan = (await client.receive_json())["result"]["plan"]
+    assert plan["steps"] == []
+    assert [kept["id"] for kept in plan["kept"]] == [step["id"]]
+    # The choice of one user changes nothing for the sensors or for the others.
+    assert entry.runtime_data.data["plan"]["kept"] == []
+
+    for keep in (["x" * 201], ["x"] * 201, "x", [1]):
+        await client.send_json_auto_id({"type": "cloud_exit/report", "keep": keep})
+        response = await client.receive_json()
+        assert response["error"]["code"] == "invalid_format"
+
+
+async def test_what_the_plan_reads(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """Kinds, silent devices and what automations use, from the registries."""
+    entity_reg = er.async_get(hass)
+    add_device(hass, "some_brand", "Heat Pump")
+    add_device(hass, "some_brand", "Front Door")
+    some_brand = hass.config_entries.async_entries("some_brand")[0]
+    mock_integration(
+        hass, MockModule("some_brand", partial_manifest={"iot_class": "cloud_push"})
+    )
+    for device in dr.async_entries_for_config_entry(
+        dr.async_get(hass), some_brand.entry_id
+    ):
+        entity_reg.async_remove(f"switch.{device.name.lower().replace(' ', '_')}")
+        domain, extra = (
+            ("climate", {"capabilities": {"hvac_modes": ["off", "cool"]}})
+            if device.name == "Heat Pump"
+            else ("binary_sensor", {"original_device_class": "door"})
+        )
+        entity_reg.async_get_or_create(
+            domain, "some_brand", device.id, config_entry=some_brand,
+            device_id=device.id, suggested_object_id=domain, **extra,
+        )  # fmt: skip
+    hass.states.async_set("climate.climate", "unavailable")
+    hass.states.async_set("binary_sensor.binary_sensor", "on")
+    action = {"action": "climate.turn_off", "target": {"entity_id": "climate.climate"}}
+    config = {
+        "alias": "A",
+        "triggers": [{"trigger": "event", "event_type": "a"}],
+        "actions": [action],
+    }
+    assert await async_setup_component(hass, "automation", {"automation": [config]})
+    await hass.async_block_till_done()
+
+    report = await setup(hass, entry)
+    assert {d["name"]: d["silent"] for d in report["devices"]} == {
+        "Heat Pump": True,
+        "Front Door": False,
+    }
+    assert report["counts"]["silent"] == 1
+    steps = {s["devices"][0]: s for s in report["plan"]["steps"]}
+    assert steps["Heat Pump"]["roles"] == [{"id": "air_conditioner", "count": 1}]
+    assert steps["Front Door"]["roles"] == [{"id": "contact", "count": 1}]
+    assert steps["Heat Pump"]["entities"] == [
+        {"entity_id": "climate.climate", "automations": 1}
+    ]
+
+
+async def test_discovered_devices_show_up_in_the_plan(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """Home Assistant lists what it found on the network. Only that list is read."""
+    add_device(hass, "netatmo", "Thermostat", manufacturer="Netatmo")
+    netatmo = hass.config_entries.async_entries("netatmo")[0]
+    device = add_device(hass, "netatmo", "Thermostat", manufacturer="Netatmo")
+    er.async_get(hass).async_get_or_create(
+        "climate", "netatmo", "t", config_entry=netatmo, device_id=device.id
+    )
+
+    def flow(source: str, name: str) -> dict:
+        context = {"source": source, "title_placeholders": {"name": name}}
+        return {"handler": "homekit_controller", "context": context}
+
+    flows = [flow("zeroconf", "Netatmo Relay"), flow("user", "Netatmo typed by hand")]
+    with patch.object(hass.config_entries.flow, "async_progress", return_value=flows):
+        report = await setup(hass, entry)
+    (step,) = report["plan"]["steps"]
+    assert step["route"]["id"] == "homekit"
+    assert step["route"]["found"] == ["Netatmo Relay"]
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert "Relay" not in str(diagnostics)
+    assert diagnostics["plan"][0]["found"] == 1
 
 
 async def test_names_and_secrets_stay_in_the_admin_report(

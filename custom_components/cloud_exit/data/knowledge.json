@@ -300,7 +300,8 @@
       "key": "override_rest_url",
       "present": true,
       "then": "local",
-      "else": "cloud"
+      "else": "cloud",
+      "mode": false
     },
     "mill": {
       "key": "connection_type",
@@ -336,6 +337,28 @@
       "key": "conn_mode",
       "in": [
         "auto",
+        "cloud"
+      ],
+      "then": "cloud",
+      "else": "local"
+    },
+    "bambu_lab": {
+      "key": "local_mqtt",
+      "present": true,
+      "then": "local",
+      "else": "cloud"
+    },
+    "hass_dyson": {
+      "key": "connection_type",
+      "in": [
+        "cloud_only"
+      ],
+      "then": "cloud",
+      "else": "local"
+    },
+    "wattpilot": {
+      "key": "connection",
+      "in": [
         "cloud"
       ],
       "then": "cloud",
@@ -521,6 +544,409 @@
       "reach": "brand"
     }
   ],
+  "roles": [
+    {
+      "id": "alarm",
+      "kinds": [
+        "alarm_control_panel"
+      ],
+      "categories": [
+        "security_safety.alarm_systems"
+      ],
+      "replace": [
+        "alarmo"
+      ]
+    },
+    {
+      "id": "camera",
+      "kinds": [
+        "camera",
+        "event.doorbell"
+      ],
+      "categories": [
+        "security_safety.cameras",
+        "security_safety.doorbells_intercoms"
+      ],
+      "replace": [
+        "local_camera"
+      ]
+    },
+    {
+      "id": "lock",
+      "kinds": [
+        "lock"
+      ],
+      "categories": [
+        "security_safety.locks_access"
+      ],
+      "replace": [
+        "local_standard"
+      ]
+    },
+    {
+      "id": "vacuum",
+      "kinds": [
+        "vacuum"
+      ],
+      "categories": [
+        "appliances_cleaning",
+        "appliances_cleaning.cleaning"
+      ],
+      "replace": [
+        "vacuum_local"
+      ]
+    },
+    {
+      "id": "mower",
+      "kinds": [
+        "lawn_mower"
+      ],
+      "categories": [
+        "garden_plants"
+      ],
+      "replace": []
+    },
+    {
+      "id": "air_conditioner",
+      "kinds": [
+        "climate.cool"
+      ],
+      "categories": [
+        "climate",
+        "climate.heat_pumps_air_conditioning"
+      ],
+      "replace": [
+        "climate_ir"
+      ]
+    },
+    {
+      "id": "heating",
+      "kinds": [
+        "climate"
+      ],
+      "categories": [
+        "climate",
+        "climate.thermostats_heating",
+        "climate.heat_pumps_air_conditioning"
+      ],
+      "replace": [
+        "local_standard"
+      ]
+    },
+    {
+      "id": "water_heater",
+      "kinds": [
+        "water_heater"
+      ],
+      "categories": [
+        "climate",
+        "climate.water_heaters"
+      ],
+      "replace": []
+    },
+    {
+      "id": "air_treatment",
+      "kinds": [
+        "humidifier",
+        "fan"
+      ],
+      "categories": [
+        "climate",
+        "climate.air_purifiers_humidifiers",
+        "climate.fans_ventilation"
+      ],
+      "replace": [
+        "local_standard"
+      ]
+    },
+    {
+      "id": "garage",
+      "kinds": [
+        "cover.garage",
+        "cover.gate"
+      ],
+      "categories": [
+        "blinds_curtains",
+        "security_safety.locks_access"
+      ],
+      "replace": [
+        "local_relay"
+      ]
+    },
+    {
+      "id": "cover",
+      "kinds": [
+        "cover"
+      ],
+      "categories": [
+        "blinds_curtains"
+      ],
+      "replace": [
+        "local_relay",
+        "local_standard"
+      ]
+    },
+    {
+      "id": "valve",
+      "kinds": [
+        "valve"
+      ],
+      "categories": [
+        "garden_plants",
+        "water"
+      ],
+      "replace": [
+        "opensprinkler",
+        "local_standard"
+      ]
+    },
+    {
+      "id": "media",
+      "kinds": [
+        "media_player",
+        "remote"
+      ],
+      "categories": [
+        "media_entertainment",
+        "media_entertainment.tv_streaming",
+        "media_entertainment.speakers_audio"
+      ],
+      "replace": []
+    },
+    {
+      "id": "light",
+      "kinds": [
+        "light"
+      ],
+      "categories": [
+        "lighting",
+        "lighting.bulbs_lamps",
+        "lighting.led_strips_controllers",
+        "lighting.lighting_systems"
+      ],
+      "replace": [
+        "local_standard",
+        "local_relay"
+      ]
+    },
+    {
+      "id": "siren",
+      "kinds": [
+        "siren"
+      ],
+      "categories": [
+        "security_safety.alarm_systems"
+      ],
+      "replace": [
+        "local_standard"
+      ]
+    },
+    {
+      "id": "smoke",
+      "kinds": [
+        "binary_sensor.smoke",
+        "binary_sensor.gas",
+        "binary_sensor.carbon_monoxide"
+      ],
+      "categories": [],
+      "replace": [
+        "local_standard"
+      ]
+    },
+    {
+      "id": "leak",
+      "kinds": [
+        "binary_sensor.moisture"
+      ],
+      "categories": [
+        "water.meters_leak_detection"
+      ],
+      "replace": [
+        "local_sensor"
+      ]
+    },
+    {
+      "id": "contact",
+      "kinds": [
+        "binary_sensor.door",
+        "binary_sensor.window",
+        "binary_sensor.opening",
+        "binary_sensor.garage_door"
+      ],
+      "categories": [
+        "sensors"
+      ],
+      "replace": [
+        "local_sensor"
+      ]
+    },
+    {
+      "id": "motion",
+      "kinds": [
+        "binary_sensor.motion",
+        "binary_sensor.occupancy",
+        "binary_sensor.presence"
+      ],
+      "categories": [
+        "sensors",
+        "sensors.motion_presence"
+      ],
+      "replace": [
+        "local_sensor"
+      ]
+    },
+    {
+      "id": "plug",
+      "kinds": [
+        "switch"
+      ],
+      "categories": [
+        "plugs_switches"
+      ],
+      "replace": [
+        "local_standard",
+        "local_relay"
+      ]
+    },
+    {
+      "id": "energy",
+      "kinds": [
+        "sensor.energy",
+        "sensor.power"
+      ],
+      "categories": [
+        "energy",
+        "energy.meters_monitoring",
+        "energy.solar_batteries",
+        "energy.ev_charging"
+      ],
+      "replace": [
+        "energy_local"
+      ]
+    },
+    {
+      "id": "air_quality",
+      "kinds": [
+        "sensor.pm25",
+        "sensor.pm10",
+        "sensor.carbon_dioxide",
+        "sensor.volatile_organic_compounds",
+        "sensor.volatile_organic_compounds_parts",
+        "sensor.aqi"
+      ],
+      "categories": [
+        "sensors.air_quality"
+      ],
+      "replace": [
+        "airgradient"
+      ]
+    },
+    {
+      "id": "climate_sensor",
+      "kinds": [
+        "sensor.temperature",
+        "sensor.humidity"
+      ],
+      "categories": [
+        "sensors",
+        "sensors.temperature_humidity"
+      ],
+      "replace": [
+        "local_sensor"
+      ]
+    }
+  ],
+  "appliance_categories": [
+    "appliances_cleaning",
+    "appliances_cleaning.cooking",
+    "appliances_cleaning.laundry"
+  ],
+  "equipment": {
+    "bluetooth": {
+      "buy": true,
+      "name": {
+        "en": "Bluetooth adapter",
+        "fr": "Adaptateur Bluetooth"
+      },
+      "text": {
+        "en": "Use the Bluetooth of your machine, a USB adapter, or an ESP32 board as a relay if the device is far away.",
+        "fr": "Utilisez le Bluetooth de votre machine, une clé USB, ou une carte ESP32 comme relais si l'appareil est loin."
+      },
+      "url": "https://www.home-assistant.io/integrations/bluetooth/"
+    },
+    "esphome": {
+      "buy": false,
+      "name": {
+        "en": "ESPHome",
+        "fr": "ESPHome"
+      },
+      "text": {
+        "en": "Install the ESPHome app to prepare the boards.",
+        "fr": "Installez l'app ESPHome pour préparer les cartes."
+      },
+      "url": "https://esphome.io/projects/"
+    },
+    "infrared": {
+      "buy": true,
+      "name": {
+        "en": "Infrared emitter",
+        "fr": "Émetteur infrarouge"
+      },
+      "text": {
+        "en": "Place an infrared emitter that Home Assistant supports in sight of the device.",
+        "fr": "Placez un émetteur infrarouge pris en charge par Home Assistant face à l'appareil."
+      },
+      "url": "https://www.home-assistant.io/integrations/infrared/"
+    },
+    "matter": {
+      "buy": false,
+      "name": {
+        "en": "Matter",
+        "fr": "Matter"
+      },
+      "text": {
+        "en": "Add the Matter integration. Thread models also need a border router.",
+        "fr": "Ajoutez l'intégration Matter. Les modèles Thread demandent aussi un routeur de bordure."
+      },
+      "url": "https://www.home-assistant.io/integrations/matter/"
+    },
+    "mqtt": {
+      "buy": false,
+      "name": {
+        "en": "MQTT broker",
+        "fr": "Serveur MQTT"
+      },
+      "text": {
+        "en": "Install the Mosquitto app, then add the MQTT integration.",
+        "fr": "Installez l'app Mosquitto, puis ajoutez l'intégration MQTT."
+      },
+      "url": "https://www.home-assistant.io/integrations/mqtt/"
+    },
+    "zigbee": {
+      "buy": true,
+      "name": {
+        "en": "Zigbee adapter",
+        "fr": "Clé Zigbee"
+      },
+      "text": {
+        "en": "Plug in a Zigbee adapter, such as Home Assistant Connect ZBT-2, then add the integration that Home Assistant offers.",
+        "fr": "Branchez une clé Zigbee, comme Home Assistant Connect ZBT-2, puis ajoutez l'intégration que Home Assistant propose."
+      },
+      "url": "https://www.home-assistant.io/connect/zbt-2/"
+    },
+    "zwave": {
+      "buy": true,
+      "name": {
+        "en": "Z-Wave adapter",
+        "fr": "Clé Z-Wave"
+      },
+      "text": {
+        "en": "Plug in a Z-Wave adapter, such as Home Assistant Connect ZWA-2, then add the integration that Home Assistant offers.",
+        "fr": "Branchez une clé Z-Wave, comme Home Assistant Connect ZWA-2, puis ajoutez l'intégration que Home Assistant propose."
+      },
+      "url": "https://www.home-assistant.io/connect/zwa-2/"
+    }
+  },
   "alternatives": {
     "homekit": {
       "name": "HomeKit Device",
@@ -536,7 +962,8 @@
       "limits": {
         "en": "Only models that support HomeKit. Some vendor features are not exposed.",
         "fr": "Seulement les modèles compatibles HomeKit. Certaines fonctions de la marque ne sont pas exposées."
-      }
+      },
+      "shared": true
     },
     "matter": {
       "name": "Matter",
@@ -554,7 +981,8 @@
       "limits": {
         "en": "Only models that support Matter. Thread models also need a border router.",
         "fr": "Seulement les modèles compatibles Matter. Les modèles Thread demandent aussi un routeur de bordure."
-      }
+      },
+      "shared": true
     },
     "yalexs_ble": {
       "name": "Yale Access Bluetooth",
@@ -692,7 +1120,10 @@
       "limits": {
         "en": "TVs only.",
         "fr": "Téléviseurs uniquement."
-      }
+      },
+      "roles": [
+        "media"
+      ]
     },
     "govee_light_local": {
       "name": "Govee lights local",
@@ -708,7 +1139,10 @@
       "limits": {
         "en": "Only lights that offer LAN control.",
         "fr": "Seulement les lampes qui proposent le contrôle LAN."
-      }
+      },
+      "roles": [
+        "light"
+      ]
     },
     "goodwe": {
       "name": "GoodWe Inverter",
@@ -1190,7 +1624,10 @@
       "limits": {
         "en": "The camera must expose a local account.",
         "fr": "La caméra doit proposer un compte local."
-      }
+      },
+      "roles": [
+        "camera"
+      ]
     },
     "hikvision": {
       "name": "Hikvision Next",
@@ -1207,7 +1644,10 @@
       "limits": {
         "en": "Needs the device's local account.",
         "fr": "Nécessite le compte local de l'appareil."
-      }
+      },
+      "roles": [
+        "camera"
+      ]
     },
     "rethink": {
       "name": "rethink",
@@ -1446,7 +1886,11 @@
         "en": "Nest Learning Thermostat 1st and 2nd gen only.",
         "fr": "Nest Learning Thermostat de 1re et 2e génération uniquement."
       },
-      "repo": "codykociemba/NoLongerEvil-Thermostat"
+      "repo": "codykociemba/NoLongerEvil-Thermostat",
+      "roles": [
+        "heating",
+        "air_conditioner"
+      ]
     },
     "valetudo": {
       "name": "Valetudo",
@@ -1464,7 +1908,10 @@
         "en": "Supported models only. Some must be opened.",
         "fr": "Modèles pris en charge uniquement. Certains doivent être ouverts."
       },
-      "repo": "Hypfer/Valetudo"
+      "repo": "Hypfer/Valetudo",
+      "roles": [
+        "vacuum"
+      ]
     },
     "mitsubishi_esphome": {
       "name": "MitsubishiCN105ESPHome",
@@ -1482,7 +1929,11 @@
         "en": "Needs a small board and access to the indoor unit.",
         "fr": "Nécessite une petite carte et un accès à l'unité intérieure."
       },
-      "repo": "MitsubishiCN105ESPHome/MitsubishiCN105ESPHome"
+      "repo": "MitsubishiCN105ESPHome/MitsubishiCN105ESPHome",
+      "roles": [
+        "air_conditioner",
+        "heating"
+      ]
     },
     "panasonic_esphome": {
       "name": "esphome-panasonic-ac",
@@ -1500,7 +1951,11 @@
         "en": "Check the supported units.",
         "fr": "Vérifiez les unités prises en charge."
       },
-      "repo": "DomiStyle/esphome-panasonic-ac"
+      "repo": "DomiStyle/esphome-panasonic-ac",
+      "roles": [
+        "air_conditioner",
+        "heating"
+      ]
     },
     "toshiba_esphome": {
       "name": "esphome_toshiba_suzumi",
@@ -1518,7 +1973,11 @@
         "en": "Check the supported units.",
         "fr": "Vérifiez les unités prises en charge."
       },
-      "repo": "pedobry/esphome_toshiba_suzumi"
+      "repo": "pedobry/esphome_toshiba_suzumi",
+      "roles": [
+        "air_conditioner",
+        "heating"
+      ]
     },
     "haier_esphome": {
       "name": "haier-esphome",
@@ -1588,7 +2047,10 @@
         "en": "Cameras with an Ingenic chip only. Check your exact model.",
         "fr": "Caméras à puce Ingenic uniquement. Vérifiez votre modèle exact."
       },
-      "repo": "themactep/thingino-firmware"
+      "repo": "themactep/thingino-firmware",
+      "roles": [
+        "camera"
+      ]
     },
     "ratgdo": {
       "name": "ratgdo",
@@ -1606,7 +2068,10 @@
         "en": "Needs the board and a few wires.",
         "fr": "Nécessite la carte et quelques fils."
       },
-      "repo": "ratgdo/esphome-ratgdo"
+      "repo": "ratgdo/esphome-ratgdo",
+      "roles": [
+        "garage"
+      ]
     },
     "local_camera": {
       "name": {
@@ -1624,7 +2089,10 @@
       "limits": {
         "en": "Battery models are often limited.",
         "fr": "Les modèles sur batterie sont souvent limités."
-      }
+      },
+      "roles": [
+        "camera"
+      ]
     },
     "opensprinkler": {
       "name": "OpenSprinkler",
@@ -1771,8 +2239,8 @@
       "needs": [
         "zwave"
       ],
-      "kinds": [
-        "alarm_control_panel"
+      "after": [
+        "alarmo"
       ],
       "setup": {
         "en": "Remove the sensor, keypad or siren from the Ring base, then include it with your own Z-Wave adapter.",
@@ -1781,6 +2249,17 @@
       "limits": {
         "en": "Ring Alarm accessories only, not cameras or doorbells.",
         "fr": "Accessoires Ring Alarm uniquement, pas les caméras ni les sonnettes."
+      },
+      "roles": [
+        "contact",
+        "motion",
+        "leak",
+        "siren",
+        "smoke"
+      ],
+      "warning": {
+        "en": "A sensor that leaves the Ring base is no longer watched by your Ring alarm: no siren, no alert, no monitoring service. Before you start, rebuild the alarm in Home Assistant with your current sensors, test it, then move them one by one.",
+        "fr": "Un capteur retiré de la base Ring n'est plus surveillé par votre alarme Ring : ni sirène, ni alerte, ni télésurveillance. Avant de commencer, recréez l'alarme dans Home Assistant avec vos capteurs actuels, testez-la, puis déplacez-les un par un."
       }
     },
     "xiaomi_miot_local": {
@@ -1819,6 +2298,218 @@
         "en": "Some gateways and firmware versions only: check the list first.",
         "fr": "Seulement certaines passerelles et versions de firmware : vérifiez d'abord la liste."
       }
+    },
+    "local_mode": {
+      "name": {
+        "en": "Local mode of the same integration",
+        "fr": "Mode local de la même intégration"
+      },
+      "type": "setting",
+      "url": "https://www.home-assistant.io/integrations/",
+      "effort": 1,
+      "needs": [],
+      "setup": {
+        "en": "Open the settings of this integration and choose its local mode. If it is not offered, remove the entry and add it again in local mode.",
+        "fr": "Ouvrez les réglages de cette intégration et choisissez son mode local. S'il n'est pas proposé, retirez l'entrée puis ajoutez-la de nouveau en mode local."
+      },
+      "limits": {
+        "en": "Some functions may only exist in cloud mode.",
+        "fr": "Certaines fonctions n'existent parfois qu'en mode cloud."
+      }
+    },
+    "alarmo": {
+      "name": "Alarmo",
+      "type": "hacs",
+      "domain": "alarmo",
+      "repo": "nielsfaber/alarmo",
+      "url": "https://github.com/nielsfaber/alarmo",
+      "effort": 2,
+      "needs": [],
+      "roles": [
+        "alarm"
+      ],
+      "setup": {
+        "en": "Install Alarmo and pick your current sensors, then the siren and the notifications. Run a full test before you go on.",
+        "fr": "Installez Alarmo et choisissez vos capteurs actuels, puis la sirène et les notifications. Faites un test complet avant de continuer."
+      },
+      "limits": {
+        "en": "It protects the home only while Home Assistant is running. Plan a battery backup for it and for your router.",
+        "fr": "Elle ne protège la maison que si Home Assistant fonctionne. Prévoyez une batterie de secours pour lui et pour votre box."
+      },
+      "warning": {
+        "en": "Keep the current alarm and its base working until the new one has passed a full test and no sensor depends on the base. An alarm you build yourself has no monitoring service, and your insurance may require a certified one.",
+        "fr": "Gardez l'alarme actuelle et sa base en service tant que la nouvelle n'a pas réussi un test complet et que des capteurs dépendent encore de la base. Une alarme faite soi-même n'a pas de télésurveillance, et votre assurance peut exiger un modèle certifié."
+      }
+    },
+    "faikout": {
+      "name": "Faikout",
+      "type": "firmware",
+      "url": "https://codeberg.org/RevK/ESP32-Faikout",
+      "effort": 3,
+      "needs": [
+        "mqtt"
+      ],
+      "roles": [
+        "air_conditioner",
+        "heating"
+      ],
+      "setup": {
+        "en": "Replace the Wi-Fi adapter of the unit with this small module, plugged into its service port.",
+        "fr": "Remplacez l'adaptateur Wi-Fi de l'unité par ce petit module, branché sur son port de service."
+      },
+      "limits": {
+        "en": "For units with an S21 or X50 connector. The unit must be opened: switch it off at the breaker first.",
+        "fr": "Pour les unités avec un connecteur S21 ou X50. Il faut ouvrir l'unité : coupez d'abord le disjoncteur."
+      }
+    },
+    "climate_ir": {
+      "name": {
+        "en": "Infrared remote with ESPHome",
+        "fr": "Télécommande infrarouge avec ESPHome"
+      },
+      "type": "firmware",
+      "url": "https://esphome.io/components/climate/climate_ir/",
+      "effort": 3,
+      "needs": [
+        "esphome"
+      ],
+      "roles": [
+        "air_conditioner"
+      ],
+      "setup": {
+        "en": "Place an infrared emitter in sight of the unit. It sends the same orders as the remote control.",
+        "fr": "Placez un émetteur infrarouge face à l'unité. Il envoie les mêmes ordres que la télécommande."
+      },
+      "limits": {
+        "en": "It works one way: Home Assistant does not see changes made with the remote control, unless you add a receiver.",
+        "fr": "À sens unique : Home Assistant ne voit pas les changements faits avec la télécommande, sauf si vous ajoutez un récepteur."
+      }
+    },
+    "zwave_direct": {
+      "name": {
+        "en": "Pair directly over Z-Wave",
+        "fr": "Association directe en Z-Wave"
+      },
+      "type": "radio",
+      "url": "https://www.home-assistant.io/integrations/zwave_js/",
+      "effort": 2,
+      "needs": [
+        "zwave"
+      ],
+      "setup": {
+        "en": "If the device is Z-Wave, exclude it from the vendor's hub, then include it with your own Z-Wave adapter.",
+        "fr": "Si l'appareil est Z-Wave, excluez-le du hub de la marque, puis incluez-le avec votre propre clé Z-Wave."
+      },
+      "limits": {
+        "en": "Z-Wave devices only.",
+        "fr": "Appareils Z-Wave uniquement."
+      }
+    },
+    "local_sensor": {
+      "name": {
+        "en": "Zigbee, Z-Wave or Thread sensor",
+        "fr": "Capteur Zigbee, Z-Wave ou Thread"
+      },
+      "type": "hardware",
+      "url": "https://www.zigbee2mqtt.io/supported-devices/",
+      "effort": 4,
+      "needs": [],
+      "roles": [
+        "contact",
+        "motion",
+        "leak",
+        "climate_sensor"
+      ],
+      "setup": {
+        "en": "Replace it with a sensor of any brand that uses one of these radios, and place it in the same spot.",
+        "fr": "Remplacez-le par un capteur de n'importe quelle marque utilisant l'une de ces radios, au même endroit."
+      },
+      "limits": {
+        "en": "Needs the matching adapter, if you do not have one yet.",
+        "fr": "Demande la clé correspondante, si vous n'en avez pas encore."
+      }
+    },
+    "local_relay": {
+      "name": {
+        "en": "Local relay",
+        "fr": "Relais local"
+      },
+      "type": "hardware",
+      "url": "https://www.home-assistant.io/integrations/shelly/",
+      "effort": 4,
+      "needs": [],
+      "roles": [
+        "cover",
+        "garage",
+        "light",
+        "plug"
+      ],
+      "setup": {
+        "en": "Keep the motor or the lamp, and drive it with a Wi-Fi or Zigbee relay that works on your network, such as Shelly.",
+        "fr": "Gardez le moteur ou la lampe, et pilotez-le avec un relais Wi-Fi ou Zigbee qui fonctionne sur votre réseau, comme Shelly."
+      },
+      "limits": {
+        "en": "Mains voltage: have it done by an electrician if you are not at ease. Gates and garage doors must keep their safety sensors.",
+        "fr": "Tension secteur : faites appel à un électricien si vous n'êtes pas à l'aise. Portails et portes de garage doivent garder leurs capteurs de sécurité."
+      }
+    },
+    "vacuum_local": {
+      "name": {
+        "en": "Robot vacuum with Valetudo or Matter",
+        "fr": "Aspirateur robot avec Valetudo ou Matter"
+      },
+      "type": "hardware",
+      "url": "https://github.com/Hypfer/Valetudo",
+      "effort": 4,
+      "needs": [],
+      "roles": [
+        "vacuum"
+      ],
+      "setup": {
+        "en": "When you replace it, pick a robot that Valetudo supports, or one that works with Matter.",
+        "fr": "Au moment de le remplacer, choisissez un robot pris en charge par Valetudo ou compatible Matter."
+      },
+      "limits": {
+        "en": "Matter only covers the basic functions, such as start, stop and rooms.",
+        "fr": "Matter ne couvre que les fonctions de base, comme le départ, l'arrêt et les pièces."
+      }
+    },
+    "energy_local": {
+      "name": {
+        "en": "Local energy meter",
+        "fr": "Compteur d'énergie local"
+      },
+      "type": "hardware",
+      "url": "https://www.home-assistant.io/integrations/shelly/",
+      "effort": 4,
+      "needs": [],
+      "roles": [
+        "energy"
+      ],
+      "setup": {
+        "en": "Measure the same circuit with a meter that works on your network, such as Shelly EM.",
+        "fr": "Mesurez le même circuit avec un compteur qui fonctionne sur votre réseau, comme Shelly EM."
+      },
+      "limits": {
+        "en": "Goes into the electrical panel: have it done by an electrician. It measures, but does not control the equipment.",
+        "fr": "S'installe dans le tableau électrique : faites appel à un électricien. Il mesure, mais ne pilote pas l'équipement."
+      }
+    },
+    "airgradient": {
+      "name": "AirGradient",
+      "type": "core",
+      "domain": "airgradient",
+      "url": "https://www.home-assistant.io/integrations/airgradient/",
+      "effort": 4,
+      "needs": [],
+      "roles": [
+        "air_quality"
+      ],
+      "setup": {
+        "en": "Replace it with this open source monitor, which Home Assistant reads over your network.",
+        "fr": "Remplacez-le par ce capteur open source, que Home Assistant lit par votre réseau."
+      },
+      "limits": null
     }
   },
   "integrations": {
@@ -1878,6 +2569,13 @@
         "yalexs_ble"
       ]
     },
+    "bambu_lab": {
+      "alternatives": [],
+      "note": {
+        "en": "Add the printer's IP address in the options, or add the printer again in LAN mode. Controls may need Developer LAN Mode, which cuts the printer off from Bambu's cloud and app.",
+        "fr": "Ajoutez l'adresse IP de l'imprimante dans les options, ou ajoutez-la de nouveau en mode LAN. Les commandes peuvent demander le mode développeur LAN, qui coupe l'imprimante du cloud et de l'application Bambu."
+      }
+    },
     "bhyve": {
       "alternatives": [
         "opensprinkler"
@@ -1904,7 +2602,8 @@
     },
     "daikin_onecta": {
       "alternatives": [
-        "daikin"
+        "daikin",
+        "faikout"
       ]
     },
     "decora_wifi": {
@@ -1960,7 +2659,10 @@
       "note": {
         "en": "Some EZVIZ cameras expose a local RTSP stream that you can turn on in the app.",
         "fr": "Certaines caméras EZVIZ proposent un flux RTSP local, à activer dans l'application."
-      }
+      },
+      "note_roles": [
+        "camera"
+      ]
     },
     "foxess": {
       "alternatives": [
@@ -2136,16 +2838,37 @@
       "note": {
         "en": "The 2020 Nest Thermostat supports Matter. Older Learning Thermostats do not.",
         "fr": "Le Nest Thermostat de 2020 prend en charge Matter. Les anciens Learning Thermostat, non."
-      }
+      },
+      "only": {
+        "matter": [
+          "heating",
+          "air_conditioner"
+        ]
+      },
+      "note_roles": [
+        "heating",
+        "air_conditioner"
+      ]
     },
     "netatmo": {
       "alternatives": [
         "homekit"
       ],
+      "only": {
+        "homekit": [
+          "heating",
+          "camera"
+        ]
+      },
       "note": {
         "en": "HomeKit models include the Healthy Home Coach, the thermostat relay, and the Presence and Welcome cameras.",
         "fr": "Les modèles HomeKit incluent le Healthy Home Coach, le relais du thermostat et les caméras Presence et Welcome."
-      }
+      },
+      "note_roles": [
+        "heating",
+        "camera",
+        "air_quality"
+      ]
     },
     "overkiz": {
       "alternatives": [
@@ -2171,7 +2894,10 @@
       "note": {
         "en": "No reliable way to use Ring cameras and doorbells without the vendor's cloud is listed yet. ring-mqtt and Homebridge go through it too.",
         "fr": "Aucun moyen fiable d'utiliser les caméras et sonnettes Ring sans le cloud de la marque n'est répertorié à ce jour. ring-mqtt et Homebridge passent aussi par lui."
-      }
+      },
+      "note_roles": [
+        "camera"
+      ]
     },
     "roborock": {
       "alternatives": [

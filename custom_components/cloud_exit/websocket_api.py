@@ -19,7 +19,14 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_report)
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/report"})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/report",
+        vol.Optional("keep", default=list): vol.All(
+            [vol.All(str, vol.Length(max=200))], vol.Length(max=200)
+        ),
+    }
+)
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_report(
@@ -39,4 +46,7 @@ async def ws_report(
             msg["id"], "update_failed", "The report failed, see the log"
         )
         return
-    connection.send_result(msg["id"], coordinator.data)
+    keep = msg["keep"]
+    connection.send_result(
+        msg["id"], coordinator.report(keep) if keep else coordinator.data
+    )

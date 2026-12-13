@@ -7,7 +7,7 @@ Like every custom integration, Cloud Exit runs inside Home Assistant. It is writ
 | Promise | How it is kept |
 | --- | --- |
 | No network request | The code imports no network library. The panel talks to Home Assistant's own connection only. |
-| Read only | It reads the registries and changes nothing. It registers no action. |
+| Nothing changed in your home | It reads the registries and registers no action. The panel saves one thing, the steps you set aside, in your own Home Assistant profile. |
 | No install on its own | Buttons open Home Assistant's own install and setup pages, which ask for confirmation. |
 | No third-party code | `requirements` is empty, and the panel is one readable file without a build step. |
 | Administrators only | The panel and its WebSocket command both require an administrator. |
@@ -15,6 +15,8 @@ Like every custom integration, Cloud Exit runs inside Home Assistant. It is writ
 | No injection | Every value is written as text, never as HTML. Links must be `https`, which is checked when the file is loaded. |
 
 `tests/test_security.py` fails if a change breaks one of the promises about the code.
+
+To build the plan, it also reads the names of the devices that Home Assistant has found on your network. It looks for none itself.
 
 What others can see:
 

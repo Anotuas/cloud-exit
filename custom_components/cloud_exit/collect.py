@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 from typing import Any
 
 from homeassistant.components.automation import (
@@ -20,14 +21,25 @@ from homeassistant.components.script import (
     floors_in_script,
     labels_in_script,
 )
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF
+from homeassistant.config_entries import (
+    SOURCE_BLUETOOTH,
+    SOURCE_DHCP,
+    SOURCE_HOMEKIT,
+    SOURCE_INTEGRATION_DISCOVERY,
+    SOURCE_MQTT,
+    SOURCE_SSDP,
+    SOURCE_USB,
+    SOURCE_ZEROCONF,
+    ConfigEntry,
+)
+from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import (
     Integration,
+    async_get_homekit,
     async_get_integration_descriptions,
     async_get_integrations,
 )
@@ -35,20 +47,34 @@ from homeassistant.loader import (
 from .const import DOMAIN
 from .engine import (
     AutomationInfo,
+    Catalog,
     IntegrationInfo,
     Reach,
     Snapshot,
     Source,
     Unit,
+    Use,
     classify,
     cloud_only_brands,
     find_bridge,
     main_sources,
+    read_brands,
 )
 
 # Domains that say nothing about controlling a device: network presence and
 # firmware updates would otherwise count every phone and laptop as a device.
 SKIPPED_ENTITY_DOMAINS = {"device_tracker", "person", "update", "zone"}
+
+FOUND_ON_NETWORK = {
+    SOURCE_BLUETOOTH,
+    SOURCE_DHCP,
+    SOURCE_HOMEKIT,
+    SOURCE_INTEGRATION_DISCOVERY,
+    SOURCE_MQTT,
+    SOURCE_SSDP,
+    SOURCE_USB,
+    SOURCE_ZEROCONF,
+}
 
 CAPABILITIES: dict[str, set[str]] = {
     "bluetooth": {"bluetooth"},
@@ -73,7 +99,8 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
     area_reg = ar.async_get(hass)
 
     enabled = [e for e in entity_reg.entities.values() if e.disabled_by is None]
-    bridged = await _bridged(hass, entries, device_reg, knowledge)
+    catalog = await _catalog(hass)
+    bridged = _bridged(entries, device_reg, knowledge, catalog)
     domains = {entry.domain for entry in entries.values()} | {
         entity.platform for entity in enabled if entity.config_entry_id is None
     }
@@ -91,7 +118,13 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
         for domain, info in knowledge["integrations"].items()
         if domain in domains and "name" in info
     } | {
-        domain: IntegrationInfo(domain, item.name, not item.is_built_in)
+        domain: IntegrationInfo(
+            domain,
+            item.name,
+            not item.is_built_in,
+            tuple(item.manifest.get("categories", ())),
+            _https(item.documentation),
+        )
         for domain, item in found.items()
         if isinstance(item, Integration)
     }
@@ -124,24 +157,9 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
             )
         return None
 
-    # --- devices -----------------------------------------------------------
-    sources_by_device: dict[str, set[Source]] = {}
-    kinds_by_device: dict[str, set[str]] = {}
-    orphans: dict[tuple[str, str], Source] = {}
+    parts_seen = _by_device(hass, enabled, source_of)
     trackers = _trackers(entity_reg)
-    for entity in enabled:
-        if (
-            entity.domain in SKIPPED_ENTITY_DOMAINS
-            or entity.entity_category is not None
-            or (source := source_of(entity)) is None
-            or source.reach is Reach.IGNORED
-        ):
-            continue
-        if entity.device_id:
-            sources_by_device.setdefault(entity.device_id, set()).add(source)
-            kinds_by_device.setdefault(entity.device_id, set()).add(entity.domain)
-        else:
-            orphans[(source.domain, entity.config_entry_id or "yaml")] = source
+    unit_of: dict[str, str] = {}
 
     def area_name(area_id: str | None) -> str | None:
         area = area_reg.async_get_area(area_id) if area_id else None
@@ -155,14 +173,13 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
             if device.disabled_by is None
             and device.entry_type is not dr.DeviceEntryType.SERVICE
         ]
-        sources: set[Source] = set()
-        kinds: set[str] = set()
-        tracking: set[str] = set()
-        for device in members:
-            for device_id in (device.id, *_children(device_reg, device.id)):
-                sources |= sources_by_device.get(device_id, set())
-                kinds |= kinds_by_device.get(device_id, set())
-                tracking |= trackers.get(device_id, set())
+        parts = [
+            device_id
+            for device in members
+            for device_id in (device.id, *_children(device_reg, device.id))
+        ]
+        sources = _merge(parts_seen.sources, parts)
+        tracking = _merge(trackers, parts)
         # A local integration that tells whether the device is home is a router,
         # listed or not.
         routers = watchers | {
@@ -182,6 +199,7 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
                 aside.issuperset(_owners(device, entries).values()),
             )
         )
+        unit_of |= dict.fromkeys(parts, members[0].id)
         units.append(
             Unit(
                 id=members[0].id,
@@ -192,7 +210,8 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
                     (d.manufacturer for d in members if d.manufacturer), None
                 ),
                 model=next((d.model for d in members if d.model), None),
-                kinds=frozenset(kinds),
+                kinds=frozenset(_merge(parts_seen.kinds, parts)),
+                silent=_merge(parts_seen.answers, parts) == {False},
             )
         )
     for device_id, source in bridged.items():
@@ -206,7 +225,7 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
                     sources=frozenset({source}),
                 )
             )
-    for (domain, key), source in orphans.items():
+    for (domain, key), source in parts_seen.orphans.items():
         entry = entries.get(key)
         units.append(
             Unit(
@@ -221,11 +240,85 @@ async def async_collect(hass: HomeAssistant, knowledge: Mapping[str, Any]) -> Sn
         integrations=integrations,
         units=units,
         automations=_collect_automations(
-            hass, entity_reg, device_reg, source_of, sources_by_device
+            hass,
+            source_of=source_of,
+            sources_by_device=parts_seen.sources,
+            unit_of=unit_of,
         ),
         online={s.domain for s in entry_sources.values() if s.reach is Reach.ONLINE},
         capabilities=_capabilities(hass, domains, device_reg),
+        catalog=catalog,
     )
+
+
+@dataclass(slots=True)
+class _ByDevice:
+    """What the entities tell about each device."""
+
+    sources: dict[str, set[Source]] = field(default_factory=dict)
+    kinds: dict[str, set[str]] = field(default_factory=dict)
+    answers: dict[str, set[bool]] = field(default_factory=dict)
+    # Entries that provide entities without any device.
+    orphans: dict[tuple[str, str], Source] = field(default_factory=dict)
+
+
+def _by_device(
+    hass: HomeAssistant,
+    entities: Iterable[er.RegistryEntry],
+    source_of: Callable[[er.RegistryEntry], Source | None],
+) -> _ByDevice:
+    """Read the entities that control a device or measure something."""
+    found = _ByDevice()
+    for entity in entities:
+        if (
+            entity.domain in SKIPPED_ENTITY_DOMAINS
+            or entity.entity_category is not None
+            or (source := source_of(entity)) is None
+            or source.reach is Reach.IGNORED
+        ):
+            continue
+        if (device_id := entity.device_id) is None:
+            found.orphans[(source.domain, entity.config_entry_id or "yaml")] = source
+            continue
+        state = hass.states.get(entity.entity_id)
+        found.sources.setdefault(device_id, set()).add(source)
+        found.kinds.setdefault(device_id, set()).add(_kind(entity))
+        found.answers.setdefault(device_id, set()).add(
+            state is None or state.state != STATE_UNAVAILABLE
+        )
+    return found
+
+
+def _https(url: str | None) -> str | None:
+    """Return a link that is safe to show. Any integration can set its own."""
+    return url if url and url.startswith("https://") else None
+
+
+def _merge[T](by_device: Mapping[str, set[T]], device_ids: Iterable[str]) -> set[T]:
+    """Merge what is known about the parts of a device."""
+    return {item for device_id in device_ids for item in by_device.get(device_id, ())}
+
+
+def _kind(entity: er.RegistryEntry) -> str:
+    """Return what an entity is, as precisely as the registry knows."""
+    if entity.domain == "climate":
+        modes = (entity.capabilities or {}).get("hvac_modes") or ()
+        return "climate.cool" if {"cool", "dry"} & {*map(str, modes)} else "climate"
+    device_class = entity.device_class or entity.original_device_class
+    return f"{entity.domain}.{device_class}" if device_class else entity.domain
+
+
+async def _catalog(hass: HomeAssistant) -> Catalog:
+    """Read what Home Assistant knows by itself. Nothing goes out."""
+    catalog = read_brands(await async_get_integration_descriptions(hass))
+    catalog.homekit = {item.domain for item in (await async_get_homekit(hass)).values()}
+    for flow in hass.config_entries.flow.async_progress():
+        context = flow["context"]
+        if context.get("source") not in FOUND_ON_NETWORK:
+            continue
+        name = (context.get("title_placeholders") or {}).get("name") or ""
+        catalog.discovered.setdefault(flow["handler"], []).append(str(name))
+    return catalog
 
 
 def _devices(device_reg: dr.DeviceRegistry) -> list[dr.DeviceEntry]:
@@ -317,17 +410,17 @@ def _add_ons(
     return found
 
 
-async def _bridged(
-    hass: HomeAssistant,
+def _bridged(
     entries: Mapping[str, ConfigEntry],
     device_reg: dr.DeviceRegistry,
     knowledge: Mapping[str, Any],
+    catalog: Catalog,
 ) -> dict[str, Source]:
     """Find what is behind the devices that come through a bridge, by device id."""
     carriers = {domain for rule in knowledge["bridges"] for domain in rule["through"]}
     if carriers.isdisjoint(entry.domain for entry in entries.values()):
         return {}
-    brands = cloud_only_brands(await async_get_integration_descriptions(hass))
+    brands = cloud_only_brands(catalog)
     result: dict[str, Source] = {}
     for device in _devices(device_reg):
         through = carriers.intersection(_owners(device, entries).values())
@@ -392,17 +485,24 @@ def _capabilities(
         for device in _devices(device_reg)
     ):
         found.add("zigbee")
+    if any(
+        entity_id.startswith("infrared.")
+        for entity_id in hass.states.async_entity_ids()
+    ):
+        found.add("infrared")
     return found
 
 
 def _collect_automations(
     hass: HomeAssistant,
-    entity_reg: er.EntityRegistry,
-    device_reg: dr.DeviceRegistry,
+    *,
     source_of: Callable[[er.RegistryEntry], Source | None],
     sources_by_device: Mapping[str, set[Source]],
+    unit_of: Mapping[str, str],
 ) -> list[AutomationInfo]:
     """Find what each enabled automation refers to, through scripts and groups."""
+    entity_reg = er.async_get(hass)
+    device_reg = dr.async_get(hass)
 
     def expand(entity_ids: Iterable[str]) -> tuple[set[str], set[str], set[str]]:
         """Follow scripts, scenes and groups. Return entities, devices, areas."""
@@ -460,14 +560,29 @@ def _collect_automations(
         )
 
         direct: set[Source] = set()
+        uses: set[Use] = set()
         for entity_id in entities:
             if (entry := entity_reg.async_get(entity_id)) and (
                 source := source_of(entry)
             ):
                 direct.add(source)
+                if source.reach is Reach.CLOUD:
+                    unit = unit_of.get(
+                        entry.device_id or "",
+                        None
+                        if entry.device_id
+                        else f"{source.domain}:{entry.config_entry_id or 'yaml'}",
+                    )
+                    uses.add(Use(source.domain, unit, entity_id))
         for device_id in devices:
             for current_id in _current_ids(device_reg, device_id):
-                direct |= sources_by_device.get(current_id, set())
+                found = sources_by_device.get(current_id, set())
+                direct |= found
+                uses |= {
+                    Use(source.domain, unit_of.get(current_id))
+                    for source in found
+                    if source.reach is Reach.CLOUD
+                }
 
         indirect: set[Source] = set()
         for area_id in areas:
@@ -480,6 +595,7 @@ def _collect_automations(
                 name=state.name,
                 direct=frozenset(direct),
                 indirect=frozenset(indirect),
+                uses=frozenset(uses),
             )
         )
     return result
