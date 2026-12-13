@@ -12,6 +12,7 @@ Cloud Exit is a Home Assistant integration. It finds the devices and automations
 - **See what goes dark.** Without the internet, which devices still answer, room by room?
 - **Follow a plan.** Each step says which devices to move, to what, what to do, what to get first and the score you reach. The steps that bring the most for the least effort come first.
 - **Start with what you have.** The plan takes into account your Zigbee, Z-Wave or Bluetooth adapters, the integrations you already use, and the devices that Home Assistant has already found on your network.
+- **Know if it suits your model.** When a project publishes the models or the firmware it works with, Cloud Exit compares them with yours. What does not suit is left out, and the plan says why.
 - **Know what to buy, if anything.** The plan lists the hardware it needs, with the words to search for and what to check before you pay. The words suit your home: a Zigbee sensor if you have a Zigbee adapter.
 - **Keep your automations.** Once a light or an outlet also works locally, one button puts it in the place of its cloud version. Automations, scenes and dashboards follow as they are, and another button goes back. For other devices, each step lists the entity IDs to carry over.
 - **Decide for yourself.** Some things are fine in the cloud. Set a step aside, and the plan adapts.
@@ -80,7 +81,9 @@ No rule is written for a given home. For each device that relies on a cloud, Clo
 
 Tried on every cloud integration that comes with Home Assistant, this finds a way for 97% of the kinds of devices, replacing the device included. The others are listed as staying in the cloud.
 
-A plan is a starting point, not a promise. The score of each step assumes that your models are compatible, so check the guide of the project before you buy or install anything.
+Cloud Exit reads the exact model and firmware that Home Assistant knows, for the device or for the adapter that connects it. So far, 10 solutions have a list to compare with: Daikin, Govee, Somfy and other Overkiz brands, NIBE, Airthings, EcoFlow, Roborock, Ecovacs and LG. For the others, the plan shows your model, to look it up in the guide.
+
+A plan is a starting point, not a promise. The score of each step assumes that your models are compatible when nothing says otherwise, so check the guide of the project before you buy or install anything.
 
 ## How the score works
 

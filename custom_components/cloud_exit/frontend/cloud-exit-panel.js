@@ -140,6 +140,17 @@ const TEXT = {
     effort: { 1: "A setting", 2: "A few steps", 3: "Some tinkering", 4: "Hardware to replace" },
     type: { setting: "Already in Home Assistant", core: "Built into Home Assistant", hacs: "Community integration", server: "Local server", firmware: "Firmware or electronics", radio: "Direct pairing", hardware: "Hardware" },
     good: "Good to know:",
+    fit: {
+      yesTag: "Suits your model",
+      firmwareTag: "Suits your model after an update",
+      unknownTag: "Model to check",
+      yes: (m) => `Suits your model according to the published list: ${m}.`,
+      firmware: (m, v, w) => `${m} needs firmware ${w} or later${v ? `, and yours has ${v}` : ""}. Update it in the vendor's app first. If the app does not offer that version, choose another way below.`,
+      unknown: (m) => `Your model is not in the published list: ${m}. Check before you start.`,
+      model: (m) => `Your model: ${m}.`,
+      out: (n, m) => `Left out, because it does not suit your model: ${n} (${m}).`,
+      source: "See the list of models",
+    },
     open: (n) => `Guide: ${n}`,
     setup: (n) => `Set up ${n}`,
     install: (n) => `Install ${n}`,
@@ -291,6 +302,17 @@ const TEXT = {
     effort: { 1: "Un réglage", 2: "Quelques étapes", 3: "Du bricolage", 4: "Du matériel à remplacer" },
     type: { setting: "Déjà dans Home Assistant", core: "Inclus dans Home Assistant", hacs: "Intégration communautaire", server: "Serveur local", firmware: "Firmware ou électronique", radio: "Association directe", hardware: "Matériel" },
     good: "À savoir\u00a0:",
+    fit: {
+      yesTag: "Convient à votre modèle",
+      firmwareTag: "Convient à votre modèle après une mise à jour",
+      unknownTag: "Modèle à vérifier",
+      yes: (m) => `Convient à votre modèle d'après la liste publiée\u00a0: ${m}.`,
+      firmware: (m, v, w) => `${m} demande le firmware ${w} ou plus récent${v ? `, et le vôtre a le ${v}` : ""}. Mettez-le d'abord à jour dans l'app de la marque. Si elle ne propose pas cette version, choisissez une autre solution plus bas.`,
+      unknown: (m) => `Votre modèle n'est pas dans la liste publiée\u00a0: ${m}. Vérifiez avant de commencer.`,
+      model: (m) => `Votre modèle\u00a0: ${m}.`,
+      out: (n, m) => `Écarté, car ne convient pas à votre modèle\u00a0: ${n} (${m}).`,
+      source: "Voir la liste des modèles",
+    },
     open: (n) => `Guide\u00a0: ${n}`,
     setup: (n) => `Configurer ${n}`,
     install: (n) => `Installer ${n}`,
@@ -421,6 +443,7 @@ a { color: var(--primary-color); }
 .step[open] .how::after { transform: translateY(2px) rotate(-135deg); }
 .body { padding: 0 20px 24px 72px; }
 .body > * + * { margin-top: 14px; }
+.tag.check { color: var(--secondary-text-color); }
 .warning { padding: 12px 16px; border-left: 5px solid var(--warning-color, #ffa600); border-radius: 4px 10px 10px 4px; background: var(--secondary-background-color); }
 .todo { margin-bottom: 0; padding-left: 22px; max-width: 72ch; }
 .todo > li { padding-left: 6px; }
@@ -1000,6 +1023,7 @@ class CloudExitPanel extends HTMLElement {
           h("p", {}, effort.filter(Boolean).join(", ")),
           route.found.length > 0 && h("p", { class: "tag" }, t.foundTag),
           route.installed && h("p", { class: "tag" }, t.installedTag),
+          this._fitTag(route),
           h("span", { class: "how" }, t.how),
         ),
         h("div", { class: "gain" }, h("strong", {}, `${step.score}\u00a0%`.replace("\u00a0%", t === TEXT.fr ? "\u00a0%" : "%")), points > 0 && h("span", {}, t.points(points))),
@@ -1012,6 +1036,7 @@ class CloudExitPanel extends HTMLElement {
         route.warning && h("p", { class: "warning" }, this._local(route.warning)),
         h("ol", { class: "todo" }, this._todo(step, name, needs).map((item) => h("li", {}, item))),
         h("p", {}, t.left(step.automations_left)),
+        step.ruled_out.map((item) => h("p", { class: "hint" }, `${t.fit.out(this._local(item.name), item.models.join(", "))} `, item.source && link(item.source, t.source))),
         step.options.length > 0 && h("details", {}, h("summary", {}, t.options(step.options.length)), step.options.map((option) => this._route(option))),
         h("button", { class: "quiet", onclick: () => this._choose(step.id, true) }, t.keep),
       ),
@@ -1026,7 +1051,7 @@ class CloudExitPanel extends HTMLElement {
     todo.push([
       route.found.length > 0 && h("p", {}, t.foundStep([...new Set(route.found.map((found) => found || name))].join(", "))),
       h("p", {}, this._setup(route)),
-      route.limits && h("p", { class: "hint" }, `${t.good} ${this._local(route.limits)}`),
+      ...this._fit(route),
       ...this._shop(route.shop),
       h("p", { class: "links" }, this._action(route, name), link(route.url, t.open(name))),
     ]);
@@ -1052,6 +1077,31 @@ class CloudExitPanel extends HTMLElement {
     return todo.map((item) => item.filter(Boolean));
   }
 
+  /* What the models of the home say about a route, the least certain first. */
+  _fitTag(route) {
+    const t = this._t.fit;
+    const state = ["firmware", "unknown", "yes"].find((name) => route.fits.some((fit) => fit.state === name));
+    if (!state || !route.source) return null;
+    return h("p", { class: state === "yes" ? "tag" : "tag check" }, t[`${state}Tag`]);
+  }
+
+  _fit(route) {
+    const t = this._t.fit;
+    const names = (state) => route.fits.filter((fit) => fit.state === state).map((fit) => fit.model).join(", ");
+    const [yes, unknown] = [names("yes"), names("unknown")];
+    const known = route.fits.length > 0 && !unknown;
+    const open = route.limits || !route.setup;
+    // Which models suit is of no use once yours is known.
+    const good = [!known && route.about, route.limits].filter(Boolean).map((text) => this._local(text));
+    return [
+      yes && h("p", {}, t.yes(yes)),
+      ...route.fits.filter((fit) => fit.state === "firmware").map((fit) => h("p", { class: "warning" }, t.firmware(fit.model, fit.version && fit.version.replace(/_/g, "."), fit.wanted))),
+      unknown && (route.source || open) && h("p", {}, route.source ? t.unknown(unknown) : t.model(unknown)),
+      good.length > 0 && h("p", { class: "hint" }, `${this._t.good} ${good.join(" ")}`),
+      route.source && h("p", { class: "links" }, link(route.source, t.source)),
+    ];
+  }
+
   _setup(route) {
     if (route.setup) return this._local(route.setup);
     return this._t.catalog[route.connection] || this._t.catalog.other;
@@ -1068,7 +1118,7 @@ class CloudExitPanel extends HTMLElement {
       route.found.length > 0 && h("p", { class: "tag" }, t.foundTag),
       h("p", {}, this._setup(route)),
       route.warning && h("p", { class: "warning" }, this._local(route.warning)),
-      route.limits && h("p", { class: "hint" }, `${t.good} ${this._local(route.limits)}`),
+      ...this._fit(route),
       ...this._shop(route.shop),
       h("p", { class: "links" }, this._action(route, name), link(route.url, t.open(name))),
     );

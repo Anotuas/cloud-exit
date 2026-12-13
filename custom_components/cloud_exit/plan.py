@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Collection, Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from .engine import (
@@ -29,6 +29,7 @@ from .engine import (
     declared_reach,
     unit_reach,
 )
+from .fit import Fit, fit, role_of
 
 OTHER = "other"
 APPLIANCE = "appliance"
@@ -46,6 +47,7 @@ STANDARD_ROUTES = {
 }
 
 LISTED, DEDUCED, REPLACED = range(3)
+NEW_DEVICE = ("hardware",)
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,12 +61,14 @@ class Route:
     missing: tuple[str, ...]
     after: tuple[str, ...]
     data: Mapping[str, Any] = field(compare=False, hash=False)
+    fit: Fit = field(default=Fit("unknown"), compare=False)
 
     @property
     def rank(self) -> tuple[Any, ...]:
         """Return the order of preference, the best first."""
         tier = REPLACED if self.effort == max(WEIGHTS) else self.tier
-        return (not self.at_hand, tier, self.effort, len(self.missing))
+        sure = self.fit.state == "yes"
+        return (not self.at_hand, tier, self.effort, len(self.missing), not sure)
 
 
 @dataclass(slots=True)
@@ -78,6 +82,9 @@ class Step:
     options: dict[str, Route] = field(default_factory=dict)
     # What to buy for each route, with how many of them.
     shop: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
+    # What is known about the models of these devices, for each route.
+    fits: dict[str, Counter[Fit]] = field(default_factory=dict)
+    ruled_out: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
     def id(self) -> str:
@@ -89,6 +96,12 @@ class Step:
         self.units.append(unit)
         self.roles.append(role)
         for route in routes:
+            if route.fit.state == "no":
+                out = {"name": route.data["name"], "source": route.data["source"]}
+                item = self.ruled_out.setdefault(route.id, {**out, "models": set()})
+                item["models"].add(route.fit.model)
+                continue
+            self.fits.setdefault(route.id, Counter())[route.fit] += 1
             if route.id != self.route.id:
                 self.options.setdefault(route.id, route)
             if shop := route.data["shop"]:
@@ -99,6 +112,16 @@ class Step:
     def to_buy(self, route: Route) -> list[dict[str, Any]]:
         """Return what a route asks to buy for the devices of this step."""
         return list(self.shop.get(route.id, {}).values())
+
+    def verdicts(self, route: Route) -> list[dict[str, Any]]:
+        """Return what is known about the models of this step."""
+        if route.data["type"] in NEW_DEVICE or route.tier == REPLACED:
+            return []  # The device goes away: its model does not matter.
+        return [
+            asdict(verdict) | {"count": count}
+            for verdict, count in self.fits[route.id].most_common()
+            if verdict.model
+        ]
 
 
 class Planner:
@@ -143,6 +166,11 @@ class Planner:
         }
 
     def role(self, domain: str, unit: Unit) -> str:
+        """Tell what a device is for, from its entities and its model."""
+        models = self.knowledge["integrations"].get(domain, {}).get("models", {})
+        return role_of(models, self._role(domain, unit), unit)
+
+    def _role(self, domain: str, unit: Unit) -> str:
         """Tell what a device is for, from its entities."""
         # "climate.cool" is also a "climate".
         kinds = unit.kinds | {kind.partition(".")[0] for kind in unit.kinds}
@@ -163,7 +191,10 @@ class Planner:
         return matching[0]["id"] if matching else OTHER
 
     def routes(self, domain: str, unit: Unit, role: str) -> list[Route]:
-        """Return the local ways for a device, the best first."""
+        """Return the local ways for a device, the best first.
+
+        Those that do not suit its model come at the end, to say so.
+        """
         info = self.knowledge["integrations"].get(domain, {})
         only = info.get("only", {})
         found: dict[str, Route] = {}
@@ -204,7 +235,9 @@ class Planner:
                     add(STANDARD_ROUTES[standard], DEDUCED)
             for key in self.roles[role]["replace"]:
                 add(key, REPLACED)
-        return sorted(found.values(), key=lambda route: route.rank)
+        return sorted(
+            found.values(), key=lambda route: (route.fit.state == "no", route.rank)
+        )
 
     def _seen(
         self, domain: str | None, unit: Unit, source: str, *, shared: bool
@@ -247,6 +280,10 @@ class Planner:
         target = item.get("domain")
         same = target == domain or item["type"] == "setting"
         shared = item.get("shared", False)
+        fits = item.get("fits", {})
+        verdict = fit(fits, unit)
+        # An update comes first, and the vendor may not offer it.
+        effort = max(item["effort"], 2 if verdict.state == "firmware" else 1)
         # Matter being there says nothing about this device.
         installed = target in self.snapshot.integrations and not (same or shared)
         seen = self._seen(target, unit, domain, shared=shared)
@@ -262,10 +299,11 @@ class Planner:
         return self._route(
             key,
             tier,
-            item["effort"],
+            effort,
             [*item["needs"], *radio],
             at_hand=bool(installed or seen),
             after=tuple(item.get("after", ())),
+            verdict=verdict,
             data={
                 "name": item["name"],
                 "type": item["type"],
@@ -273,6 +311,8 @@ class Planner:
                 "url": url,
                 "setup": item["setup"],
                 "limits": item["limits"],
+                "about": fits.get("about"),
+                "source": fits.get("source"),
                 "warning": item.get("warning"),
                 "shop": shop,
                 "connection": None,
@@ -315,6 +355,7 @@ class Planner:
                     CONNECTION_EFFORT.get(connection, 3),
                     needs,
                     at_hand=bool(installed or seen),
+                    verdict=fit(None, unit),
                     data={
                         "name": part.get("name") or sibling,
                         "type": "core",
@@ -322,6 +363,8 @@ class Planner:
                         "url": f"https://www.home-assistant.io/integrations/{sibling}/",
                         "setup": None,
                         "limits": None,
+                        "about": None,
+                        "source": None,
                         "warning": None,
                         "shop": None,
                         "connection": connection,
@@ -340,6 +383,7 @@ class Planner:
         needs: Iterable[str],
         *,
         at_hand: bool,
+        verdict: Fit,
         data: dict[str, Any],
         after: tuple[str, ...] = (),
     ) -> Route:
@@ -353,6 +397,7 @@ class Planner:
             at_hand=at_hand,
             missing=missing,
             after=after,
+            fit=verdict,
             data=data | {"ready": [n for n in needs if n not in missing]},
         )
 
@@ -450,7 +495,11 @@ def build_plan(
         for domain in sorted(cloud_domains(unit)):
             role = planner.role(domain, unit)
             routes = planner.routes(domain, unit, role)
-            found += [(route.rank, domain, role, routes) for route in routes[:1]]
+            found += [
+                (route.rank, domain, role, routes)
+                for route in routes[:1]
+                if route.fit.state != "no"
+            ]
         if not found:
             domain = min(cloud_domains(unit))
             stuck.append(_stuck(planner, domain, unit))
@@ -556,6 +605,10 @@ def _describe(planner: Planner, step: Step) -> dict[str, Any]:
         "devices": sorted((unit.name for unit in step.units), key=str.casefold),
         "route": _public(step.route, step),
         "options": [_public(route, step) for route in options],
+        "ruled_out": [
+            item | {"models": sorted(item["models"])}
+            for _, item in sorted(step.ruled_out.items())
+        ],
     }
 
 
@@ -566,6 +619,7 @@ def _public(route: Route, step: Step) -> dict[str, Any]:
         "effort": route.effort,
         "missing": list(route.missing),
         "shop": step.to_buy(route),
+        "fits": step.verdicts(route),
     }
 
 

@@ -1193,6 +1193,21 @@
       "limits": {
         "en": "One Bluetooth reader in range per device.",
         "fr": "Il faut un récepteur Bluetooth à portée de chaque appareil."
+      },
+      "fits": {
+        "source": "https://www.home-assistant.io/integrations/airthings_ble/#supported-devices",
+        "yes": [
+          "Wave Gen 1",
+          "Wave Mini",
+          "Wave Plus",
+          "Wave Radon",
+          "Wave Enhance",
+          "Corentium Home 2"
+        ],
+        "about": {
+          "en": "Wave models work, and the Corentium Home 2. Others are not read over Bluetooth.",
+          "fr": "Les modèles Wave conviennent, et le Corentium Home 2. Les autres ne sont pas lus en Bluetooth."
+        }
       }
     },
     "automower_ble": {
@@ -1242,9 +1257,43 @@
         "en": "Connect over Modbus, or through an RS485 adapter running NibeGw.",
         "fr": "Connexion en Modbus, ou par un adaptateur RS485 avec NibeGw."
       },
-      "limits": {
-        "en": "Depends on the heat pump model.",
-        "fr": "Dépend du modèle de pompe à chaleur."
+      "limits": null,
+      "fits": {
+        "source": "https://www.home-assistant.io/integrations/nibe_heatpump/",
+        "yes": [
+          "F1145*",
+          "F1155*",
+          "F1245*",
+          "F1255*",
+          "F1345*",
+          "F1355*",
+          "F370*",
+          "F372*",
+          "F470*",
+          "F730*",
+          "F750*",
+          "S1155*",
+          "S1156*",
+          "S1255*",
+          "S1256*",
+          "S2125*",
+          "S320*",
+          "S325*",
+          "S330*",
+          "S332*",
+          "S735*",
+          "SMO S40*",
+          "SMO40*",
+          "VVM225*",
+          "VVM310*",
+          "VVM320*",
+          "VVM325*",
+          "VVM500*"
+        ],
+        "about": {
+          "en": "The list names the F, S, SMO and VVM models that work.",
+          "fr": "La liste cite les modèles F, S, SMO et VVM compatibles."
+        }
       }
     },
     "daikin": {
@@ -1258,9 +1307,26 @@
         "en": "Add the unit by its IP address.",
         "fr": "Ajoutez l'unité par son adresse IP."
       },
-      "limits": {
-        "en": "Only some Wi-Fi adapters (BRP069A, BRP072, BRP084C on firmware 2.8.0 and more). Recent ONECTA adapters may be cloud only.",
-        "fr": "Seulement certains adaptateurs Wi-Fi (BRP069A, BRP072, BRP084C en firmware 2.8.0, entre autres). Les adaptateurs ONECTA récents peuvent dépendre du cloud."
+      "limits": null,
+      "fits": {
+        "source": "https://github.com/fredrike/pydaikin#supported-devices",
+        "yes": [
+          "BRP069A4*",
+          "BRP069B*",
+          "BRP072A*",
+          "BRP072B*",
+          "BRP072C*",
+          "BRP15B61"
+        ],
+        "firmware": {
+          "BRP069C4*": "2.8.0",
+          "BRP069C8*": "2.8.0",
+          "BRP084C*": "2.8.0"
+        },
+        "about": {
+          "en": "Adapters starting with BRP069A4, BRP069B, BRP072 and BRP15B61 work. BRP069C4, BRP069C8 and BRP084C need firmware 2.8.0. The adapters built into recent units have no local access.",
+          "fr": "Les adaptateurs dont la référence commence par BRP069A4, BRP069B, BRP072 ou BRP15B61 conviennent. Les BRP069C4, BRP069C8 et BRP084C demandent le firmware 2.8.0. Les adaptateurs intégrés aux unités récentes n'ont pas d'accès local."
+        }
       }
     },
     "samsungtv": {
@@ -1293,9 +1359,284 @@
         "en": "Turn on LAN control for each light in the Govee app, then add the integration.",
         "fr": "Activez le contrôle LAN de chaque lampe dans l'application Govee, puis ajoutez l'intégration."
       },
-      "limits": {
-        "en": "Only lights that offer LAN control.",
-        "fr": "Seulement les lampes qui proposent le contrôle LAN."
+      "limits": null,
+      "fits": {
+        "source": "https://www.home-assistant.io/integrations/govee_light_local/#supported-devices",
+        "yes": [
+          "H1232",
+          "H1250",
+          "H1270",
+          "H1310",
+          "H1401",
+          "H14A1",
+          "H14C0",
+          "H14C1",
+          "H1630",
+          "H16B0",
+          "H16C0",
+          "H1A43",
+          "H1A45",
+          "H2A40",
+          "H2A41",
+          "H3200",
+          "H3500",
+          "H3501",
+          "H3510",
+          "H3511",
+          "H3751",
+          "H6004",
+          "H6006",
+          "H6008",
+          "H600A",
+          "H600D",
+          "H601A",
+          "H6020",
+          "H6022",
+          "H6038",
+          "H6039",
+          "H6042",
+          "H6043",
+          "H6046",
+          "H6047",
+          "H6048",
+          "H6051",
+          "H6052",
+          "H6056",
+          "H6059",
+          "H605D",
+          "H6061",
+          "H6062",
+          "H6063",
+          "H6065",
+          "H6066",
+          "H6067",
+          "H6069",
+          "H606A",
+          "H6072",
+          "H6073",
+          "H6076",
+          "H6078",
+          "H6079",
+          "H607C",
+          "H6087",
+          "H6088",
+          "H608A",
+          "H608B",
+          "H608C",
+          "H608D",
+          "H6093",
+          "H6094",
+          "H6095",
+          "H609D",
+          "H60A0",
+          "H60A1",
+          "H60A4",
+          "H60A6",
+          "H60B0",
+          "H60B1",
+          "H60B2",
+          "H60C1",
+          "H610A",
+          "H610B",
+          "H610E",
+          "H610F",
+          "H6110",
+          "H6117",
+          "H612A",
+          "H612B",
+          "H612C",
+          "H612D",
+          "H612F",
+          "H6141",
+          "H6143",
+          "H6144",
+          "H6159",
+          "H615A",
+          "H615B",
+          "H615C",
+          "H615D",
+          "H615E",
+          "H6163",
+          "H6167",
+          "H6168",
+          "H6169",
+          "H616C",
+          "H616D",
+          "H616E",
+          "H6172",
+          "H6173",
+          "H6175",
+          "H6176",
+          "H617E",
+          "H6182",
+          "H618A",
+          "H618C",
+          "H618E",
+          "H618F",
+          "H619A",
+          "H619B",
+          "H619C",
+          "H619D",
+          "H619E",
+          "H61A0",
+          "H61A1",
+          "H61A2",
+          "H61A3",
+          "H61A5",
+          "H61A8",
+          "H61A9",
+          "H61B1",
+          "H61B2",
+          "H61B3",
+          "H61B5",
+          "H61B6",
+          "H61B8",
+          "H61B9",
+          "H61BA",
+          "H61BC",
+          "H61BE",
+          "H61C2",
+          "H61C3",
+          "H61C5",
+          "H61D3",
+          "H61D4",
+          "H61D5",
+          "H61D6",
+          "H61E0",
+          "H61E1",
+          "H61E5",
+          "H61E6",
+          "H61F2",
+          "H61F5",
+          "H61F6",
+          "H6609",
+          "H6630",
+          "H6631",
+          "H6640",
+          "H6641",
+          "H6671",
+          "H6672",
+          "H6800",
+          "H6810",
+          "H6811",
+          "H6840",
+          "H6841",
+          "H6860",
+          "H6861",
+          "H6870",
+          "H6871",
+          "H7012",
+          "H7013",
+          "H7020",
+          "H7021",
+          "H7025",
+          "H7026",
+          "H7027",
+          "H7028",
+          "H702A",
+          "H702B",
+          "H702C",
+          "H7030",
+          "H7033",
+          "H7037",
+          "H7038",
+          "H7039",
+          "H703A",
+          "H703B",
+          "H7041",
+          "H7042",
+          "H7045",
+          "H7046",
+          "H7050",
+          "H7051",
+          "H7052",
+          "H7053",
+          "H7055",
+          "H7056",
+          "H7057",
+          "H7058",
+          "H705A",
+          "H705B",
+          "H705C",
+          "H705D",
+          "H705E",
+          "H705F",
+          "H7060",
+          "H7061",
+          "H7062",
+          "H7063",
+          "H7065",
+          "H7066",
+          "H7067",
+          "H706A",
+          "H706B",
+          "H706C",
+          "H7070",
+          "H7071",
+          "H7072",
+          "H7073",
+          "H7075",
+          "H7076",
+          "H7078",
+          "H707A",
+          "H707B",
+          "H707C",
+          "H7086",
+          "H7087",
+          "H7093",
+          "H7094",
+          "H70A1",
+          "H70A2",
+          "H70A3",
+          "H70B1",
+          "H70B3",
+          "H70B5",
+          "H70B6",
+          "H70B8",
+          "H70BC",
+          "H70C1",
+          "H70C2",
+          "H70C4",
+          "H70C5",
+          "H70C7",
+          "H70C9",
+          "H70D1",
+          "H70D2",
+          "H70D3",
+          "H8015",
+          "H801A",
+          "H801B",
+          "H801D",
+          "H8022",
+          "H8025",
+          "H8026",
+          "H802A",
+          "H8048",
+          "H8057",
+          "H805A",
+          "H805B",
+          "H805C",
+          "H805D",
+          "H8066",
+          "H8069",
+          "H8072",
+          "H8076",
+          "H807C",
+          "H808A",
+          "H80A1",
+          "H80A4",
+          "H80C4",
+          "H80C5",
+          "H80D1",
+          "H8630",
+          "H8811",
+          "H8840",
+          "H8841"
+        ],
+        "about": {
+          "en": "Only lights that offer LAN control.",
+          "fr": "Seulement les lampes qui proposent le contrôle LAN."
+        }
       },
       "roles": [
         "light"
@@ -1332,8 +1673,29 @@
         "fr": "Activez le mode développeur de la passerelle, puis ajoutez-la de nouveau en choisissant l'API locale."
       },
       "limits": {
-        "en": "Somfy TaHoma and Connexoon gateways only, not Atlantic, Sauter or Thermor Cozytouch. Scenarios and climate entities stay in the cloud.",
-        "fr": "Passerelles Somfy TaHoma et Connexoon uniquement, pas Cozytouch (Atlantic, Sauter, Thermor). Les scénarios et le chauffage restent dans le cloud."
+        "en": "Scenarios and climate entities stay in the cloud.",
+        "fr": "Les scénarios et le chauffage restent dans le cloud."
+      },
+      "fits": {
+        "source": "https://www.home-assistant.io/integrations/overkiz/#local-api-support",
+        "yes": [
+          "Connexoon",
+          "Connexoon RTS",
+          "TaHoma V2",
+          "TaHoma Beecon",
+          "TaHoma Switch",
+          "Energeasy Connect Rail Din",
+          "Energeasy Connect V2",
+          "Energeasy Connect V3",
+          "Energeasy Connect V3 Rail Din"
+        ],
+        "no": [
+          "Cozytouch*"
+        ],
+        "about": {
+          "en": "Some Somfy TaHoma and Connexoon gateways and Rexel Energeasy Connect, not Cozytouch (Atlantic, Sauter, Thermor).",
+          "fr": "Certaines passerelles Somfy TaHoma et Connexoon et Rexel Energeasy Connect, pas Cozytouch (Atlantic, Sauter, Thermor)."
+        }
       }
     },
     "ecowitt": {
@@ -1785,9 +2147,36 @@
         "en": "Control the power station over Bluetooth.",
         "fr": "Pilotez la station en Bluetooth."
       },
-      "limits": {
-        "en": "Check the supported models.",
-        "fr": "Vérifiez les modèles pris en charge."
+      "limits": null,
+      "fits": {
+        "source": "https://github.com/rabits/ha-ef-ble#supported-devices",
+        "yes": [
+          "Smart Home Panel 2",
+          "Smart Home Panel 3",
+          "Delta Pro Ultra",
+          "Delta Pro Ultra X",
+          "River 3",
+          "Delta 3",
+          "Delta Pro 3",
+          "Smart Generator",
+          "Alternator Charger",
+          "STREAM",
+          "STREAM Microinverter",
+          "STREAM Microinverter (US)",
+          "PowerStream",
+          "PowerPulse EV Charger",
+          "Rapid Pro 320W Charger",
+          "Wave 3",
+          "Smart Meter",
+          "Delta Pro",
+          "Delta 2",
+          "River 2",
+          "Wave 2"
+        ],
+        "about": {
+          "en": "Check that your model is listed. No new model will be added.",
+          "fr": "Vérifiez que votre modèle est dans la liste. Aucun nouveau modèle ne sera ajouté."
+        }
       }
     },
     "anker_modbus": {
@@ -1862,9 +2251,90 @@
         "en": "Run a local server that stands in for LG's cloud, then set the appliance up on it.",
         "fr": "Faites tourner un serveur local qui remplace le cloud de LG, puis configurez l'appareil dessus."
       },
-      "limits": {
-        "en": "Only some appliances are translated. Read the supported list first.",
-        "fr": "Seuls certains appareils sont traduits. Lisez d'abord la liste."
+      "limits": null,
+      "fits": {
+        "source": "https://github.com/anszom/rethink/blob/master/docs/supported-appliances.md",
+        "yes": [
+          "1WPD6CMIDR__3",
+          "2REB1GLVB1__2",
+          "2REBGLUB_2P__",
+          "2REF11EBIVPC4",
+          "2REF11EIDA__4",
+          "2REF11EIDG__4",
+          "2REF11EII__M2",
+          "2REFT1DIC4P_U",
+          "2REFTBDII4P_U",
+          "2RES1VE600FWC",
+          "2RES1VE61NFA2",
+          "2RES1VE61NFWA",
+          "2RES1VE61PFA2",
+          "BDH_D30007_US",
+          "CST_570004_WW",
+          "D0211",
+          "D2201",
+          "D2211",
+          "DHUM_056905_WW",
+          "DUCT_626301_WW",
+          "F3L2CYU__",
+          "F3L7CYK5W_US_WIFI",
+          "F3P2CYUBE__",
+          "F3P2CYUBW__",
+          "F3P2CYVAT__",
+          "F3P3CYK2_",
+          "FAFXU25006",
+          "F_C__Y___W.A__QEUK",
+          "F_V3_Y___W.B_2QEUK",
+          "F_V7_Y___W.B_2QEUK",
+          "F_V7_Y___W.B__QEUK",
+          "F_V8_Y___W.B_2QEUK",
+          "F_VA_F___W.B__QEUK",
+          "F_VB_F___W.B_2QEUK",
+          "F_VB_Y___W.B_2QEUK",
+          "F_V__F___W.B_1QEUK",
+          "F_V__F___W.B__QEUK",
+          "F_V__Y___W.B_2QEUK",
+          "F_V__Y___W.B__QEUK",
+          "G2V7_Y___W.B_2QEUK",
+          "POT_056905_WW",
+          "RAC_056905_WW",
+          "RAC_0B0001_WW",
+          "RC90U2_WW",
+          "RC90V9_AUS",
+          "RC90V9_WW",
+          "RH90V9_WW",
+          "RV13B6BSD_D_US_WIFI",
+          "RV13B6ES_D_US_WIFI",
+          "RV13D4ASJW_D_US",
+          "RV13D5JSD_D_US",
+          "RV13U6AM8W_D_US_WIFI",
+          "S5MPC",
+          "STUDIO_HOOD",
+          "ST_B_E4H01Y_APL",
+          "T1789EFH_F",
+          "TLVE5BB",
+          "VCDWL2QEUK",
+          "WFV474PGV",
+          "WHT_056905_WW",
+          "WIN_056905_WW",
+          "WLREL6323S",
+          "WLSI_633_",
+          "WMHES1738",
+          "WMVEF1337F",
+          "WMVEL2137",
+          "WMVEM1825",
+          "WTDN3",
+          "WTL_FXU_BDV_NA_01",
+          "WTWN3",
+          "WTWN3H",
+          "Y_V8_F___W.B_2QEUK",
+          "Y_V8_Y___W.B32QEUK",
+          "Y_V8_Y___W.B_2QEUK",
+          "Y_VB_Y___W.B32QEUK"
+        ],
+        "about": {
+          "en": "Only some appliances are translated. Read the supported list first.",
+          "fr": "Seuls certains appareils sont traduits. Lisez d'abord la liste."
+        }
       },
       "repo": "anszom/rethink"
     },
@@ -1879,8 +2349,62 @@
         "fr": "Hébergez Bumper chez vous, puis choisissez l'option auto-hébergée de l'intégration Ecovacs."
       },
       "limits": {
-        "en": "Needs DNS redirection. Not every model works.",
-        "fr": "Demande une redirection DNS. Tous les modèles ne fonctionnent pas."
+        "en": "Needs DNS redirection.",
+        "fr": "Demande une redirection DNS."
+      },
+      "fits": {
+        "source": "https://mvladislav.github.io/bumper/latest/reference/models/",
+        "yes": [
+          "115",
+          "126",
+          "141",
+          "155",
+          "159",
+          "1b23du",
+          "1vxt52",
+          "659yh8",
+          "7bryc5",
+          "7j1tu6",
+          "9ku8nu",
+          "b2jqs4",
+          "buom7k",
+          "dl8fht",
+          "edoodo",
+          "kr0277",
+          "ls1ok3",
+          "p95mgv",
+          "py3qif",
+          "rss8xk",
+          "s1f8g7",
+          "va8ygm",
+          "vi829v",
+          "xw7zp9",
+          "yna5xi"
+        ],
+        "no": [
+          "02qwum",
+          "4bdkrs",
+          "9eamof",
+          "9gqyaq",
+          "aasdks",
+          "c8rj4y",
+          "ee23uv",
+          "gcu5tt",
+          "ilt3k8",
+          "k8qkc7",
+          "kr9c86",
+          "n0vyif",
+          "p1jij8",
+          "qnkybo",
+          "twunby",
+          "ue8kcc",
+          "uke6j4",
+          "y72606"
+        ],
+        "about": {
+          "en": "Not every model works. Read the list of reported models first.",
+          "fr": "Tous les modèles ne fonctionnent pas. Lisez d'abord la liste des modèles signalés."
+        }
       },
       "repo": "MVladislav/bumper"
     },
@@ -1897,6 +2421,49 @@
       "limits": {
         "en": "Needs DNS redirection and a first pairing step.",
         "fr": "Demande une redirection DNS et une première association."
+      },
+      "fits": {
+        "source": "https://python-roborock.github.io/local_roborock_server/tested_vacuums/",
+        "yes": [
+          "roborock.vacuum.a08",
+          "roborock.vacuum.a10",
+          "roborock.vacuum.a101",
+          "roborock.vacuum.a104",
+          "roborock.vacuum.a117",
+          "roborock.vacuum.a123",
+          "roborock.vacuum.a135",
+          "roborock.vacuum.a144",
+          "roborock.vacuum.a147",
+          "roborock.vacuum.a15",
+          "roborock.vacuum.a168",
+          "roborock.vacuum.a170",
+          "roborock.vacuum.a187",
+          "roborock.vacuum.a226",
+          "roborock.vacuum.a245",
+          "roborock.vacuum.a27",
+          "roborock.vacuum.a279",
+          "roborock.vacuum.a288",
+          "roborock.vacuum.a294",
+          "roborock.vacuum.a296",
+          "roborock.vacuum.a298",
+          "roborock.vacuum.a307",
+          "roborock.vacuum.a326",
+          "roborock.vacuum.a328",
+          "roborock.vacuum.a34",
+          "roborock.vacuum.a51",
+          "roborock.vacuum.a62",
+          "roborock.vacuum.a70",
+          "roborock.vacuum.a97",
+          "roborock.vacuum.s4",
+          "roborock.vacuum.s5e"
+        ],
+        "no": [
+          "roborock.vacuum.sc05"
+        ],
+        "about": {
+          "en": "Most Roborock vacuums work, but not the entry-level Q7 and Q10.",
+          "fr": "La plupart des robots Roborock conviennent, mais pas les Q7 et Q10 d'entrée de gamme."
+        }
       },
       "repo": "Python-roborock/local_roborock_server"
     },
@@ -2684,16 +3251,27 @@
       "needs": [],
       "roles": [
         "heating",
-        "water_heater",
-        "air_conditioner"
+        "water_heater"
       ],
       "setup": {
         "en": "Add the LAN adapter of the heat pump by its IP address.",
         "fr": "Ajoutez l'adaptateur réseau de la pompe à chaleur par son adresse IP."
       },
-      "limits": {
-        "en": "For Altherma heat pumps with a BRP069A62 adapter, and probably a BRP069A61. Adapters that only work through the cloud are not supported.",
-        "fr": "Pour les pompes à chaleur Altherma avec un adaptateur BRP069A62, et sans doute BRP069A61. Les adaptateurs qui ne passent que par le cloud ne conviennent pas."
+      "limits": null,
+      "fits": {
+        "source": "https://github.com/tadasdanielius/daikin_altherma/issues/108",
+        "yes": [
+          "BRP069A62",
+          "DRGATEWAYAA"
+        ],
+        "no": [
+          "BRP069A71",
+          "BRP069A78"
+        ],
+        "about": {
+          "en": "The BRP069A62 and DRGATEWAYAA network adapters work. Reports differ for the BRP069A61. The Wi-Fi ones, BRP069A71 and BRP069A78, have no local access.",
+          "fr": "Les adaptateurs réseau BRP069A62 et DRGATEWAYAA conviennent. Les retours divergent pour le BRP069A61. Les modèles Wi-Fi, BRP069A71 et BRP069A78, n'ont pas d'accès local."
+        }
       }
     },
     "espaltherma": {
@@ -2707,8 +3285,7 @@
       ],
       "roles": [
         "heating",
-        "water_heater",
-        "air_conditioner"
+        "water_heater"
       ],
       "setup": {
         "en": "Connect an ESP32 board to the X10A port of the heat pump.",
@@ -3021,6 +3598,22 @@
       "only": {
         "daikin": [
           "air_conditioner"
+        ]
+      },
+      "models": {
+        "heating": [
+          "BRP069A61",
+          "BRP069A62",
+          "BRP069A71",
+          "BRP069A78",
+          "DRGATEWAYAA"
+        ],
+        "air_conditioner": [
+          "BRP069A4*",
+          "BRP069B4*",
+          "BRP069C4*",
+          "BRP069C5*",
+          "BRP069C8*"
         ]
       }
     },

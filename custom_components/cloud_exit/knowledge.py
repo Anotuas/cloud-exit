@@ -15,6 +15,8 @@ from urllib.parse import urlsplit
 
 import voluptuous as vol
 
+from .fit import plain
+
 KNOWLEDGE_FILE = Path(__file__).parent / "data" / "knowledge.json"
 
 ALTERNATIVE_TYPES = (
@@ -27,6 +29,7 @@ ALTERNATIVE_TYPES = (
     "hardware",
 )
 RADIOS = ("matter", "zigbee", "zwave")
+_LISTS = ("yes", "no", "firmware")
 NEEDS = ("bluetooth", "esphome", "infrared", "matter", "mqtt", "zigbee", "zwave")
 
 
@@ -53,6 +56,26 @@ _SLUG = vol.Match(r"^[a-z0-9_]+$")
 _TEXT = vol.All(str, vol.Length(min=1, max=400))
 _LOCALIZED = vol.Schema({vol.Required("en"): _TEXT, vol.Required("fr"): _TEXT})
 
+# A model, or the start of one when it ends with "*".
+_MODEL = vol.All(_TEXT, vol.Match(r"^[A-Za-z0-9][\w .+/()-]+\*?$"))
+_MODELS = vol.All([_MODEL], vol.Length(min=1))
+
+# The models that a local way suits, as published by the people who make it.
+_FITS = vol.All(
+    vol.Schema(
+        {
+            vol.Required("source"): _https_url,
+            vol.Optional("yes"): _MODELS,
+            vol.Optional("no"): _MODELS,
+            # The first firmware that works.
+            vol.Optional("firmware"): {_MODEL: vol.Match(r"^\d+(\.\d+)+$")},
+            # What to check when the model is not listed, or not known.
+            vol.Required("about"): _LOCALIZED,
+        }
+    ),
+    vol.Any(*({vol.Required(key): object, vol.Extra: object} for key in _LISTS)),
+)
+
 _ALTERNATIVE = vol.Schema(
     {
         vol.Required("name"): vol.Any(_TEXT, _LOCALIZED),
@@ -75,6 +98,7 @@ _ALTERNATIVE = vol.Schema(
         vol.Optional("check"): _LOCALIZED,
         vol.Required("setup"): _LOCALIZED,
         vol.Required("limits"): vol.Any(None, _LOCALIZED),
+        vol.Optional("fits"): _FITS,
         vol.Optional("domain"): _SLUG,
         vol.Optional("repo"): vol.Match(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"),
     }
@@ -164,6 +188,8 @@ _SCHEMA = vol.Schema(
                 vol.Required("alternatives"): [_SLUG],
                 # Alternatives that only suit some of the devices of this brand.
                 vol.Optional("only"): {_SLUG: vol.All([_SLUG], vol.Length(min=1))},
+                # What the model says about a device, when its entities mislead.
+                vol.Optional("models"): {_SLUG: _MODELS},
                 vol.Optional("note"): _LOCALIZED,
                 # The kinds of devices that the note is about. All when left out.
                 vol.Optional("note_roles"): vol.All([_SLUG], vol.Length(min=1)),
@@ -212,10 +238,20 @@ def validate_knowledge(raw: Any) -> dict[str, Any]:
     covered += [
         names
         for info in knowledge["integrations"].values()
-        for names in (*info.get("only", {}).values(), info.get("note_roles", ()))
+        for names in (
+            *info.get("only", {}).values(),
+            info.get("note_roles", ()),
+            info.get("models", ()),
+        )
     ]
     if unknown := {name for names in covered for name in names} - roles:
         raise vol.Invalid(f"unknown role {min(unknown)}")
+    for key, item in knowledge["alternatives"].items():
+        listed = [
+            plain(m) for name in _LISTS for m in item.get("fits", {}).get(name, ())
+        ]
+        if twice := {model for model in listed if listed.count(model) > 1}:
+            raise vol.Invalid(f"{key}: {min(twice)} is listed twice")
     for bridge in knowledge["bridges"]:
         if "integration" in bridge and (
             bridge["integration"] not in knowledge["integrations"]

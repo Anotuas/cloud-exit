@@ -38,6 +38,12 @@ async def async_get_config_entry_diagnostics(
                 "automations_left": step["automations_left"],
                 "found": len(step["route"]["found"]),
                 "missing": step["route"]["missing"],
+                # Whether the models suit, not which ones they are.
+                "fits": [
+                    {"state": fit["state"], "devices": fit["count"]}
+                    for fit in step["route"]["fits"]
+                ],
+                "ruled_out": len(step["ruled_out"]),
             }
             for step in report["plan"]["steps"]
         ],

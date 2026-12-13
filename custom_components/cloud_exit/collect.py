@@ -59,6 +59,7 @@ from .engine import (
     Catalog,
     End,
     IntegrationInfo,
+    Model,
     Reach,
     Snapshot,
     Source,
@@ -242,6 +243,7 @@ async def async_collect(
                 model=next((d.model for d in members if d.model), None),
                 kinds=frozenset(_merge(parts_seen.kinds, parts)),
                 silent=_merge(parts_seen.answers, parts) == {False},
+                **_models(device_reg, members, entries, aside),
             )
         )
     for device_id, source in bridged.items():
@@ -530,6 +532,39 @@ def _owners(
     else:
         found = device.config_entries
     return {item: entries[item].domain for item in found if item in entries}
+
+
+def _models(
+    device_reg: dr.DeviceRegistry,
+    members: list[dr.DeviceEntry],
+    entries: Mapping[str, ConfigEntry],
+    aside: set[str],
+) -> dict[str, tuple[Model, ...]]:
+    """Return the models of a device, and of what connects it.
+
+    What a router believes about a device does not count.
+    """
+    known = [
+        device
+        for device in members
+        if not aside.issuperset(_owners(device, entries).values())
+    ]
+    above: dict[str, dr.DeviceEntry] = {}
+    queue = [device.via_device_id for device in known]
+    while queue:
+        parent = device_reg.async_get(queue.pop(0) or "")
+        if parent and parent.id not in above and parent not in members:
+            above[parent.id] = parent
+            queue.append(parent.via_device_id)
+
+    def read(devices: Iterable[dr.DeviceEntry]) -> tuple[Model, ...]:
+        return tuple(
+            Model(device.model, device.model_id, device.sw_version)
+            for device in devices
+            if device.model or device.model_id
+        )
+
+    return {"models": read(known), "through": read(above.values())}
 
 
 def _identifiers(device: dr.DeviceEntry) -> dict[str, set[str]]:

@@ -55,6 +55,20 @@ class Source:
 
 
 @dataclass(frozen=True, slots=True)
+class Model:
+    """The exact model of a device, as its integration gives it."""
+
+    name: str | None = None
+    id: str | None = None
+    version: str | None = None  # Its firmware.
+
+    @property
+    def label(self) -> str | None:
+        """Return the name to show."""
+        return self.name or self.id
+
+
+@dataclass(frozen=True, slots=True)
 class Unit:
     """A device in the home, or an entry that provides entities without one."""
 
@@ -67,6 +81,8 @@ class Unit:
     # Entity domains, with their device class: "camera", "binary_sensor.door".
     kinds: frozenset[str] = frozenset()
     silent: bool = False  # Nothing answers right now, internet or not.
+    models: tuple[Model, ...] = ()
+    through: tuple[Model, ...] = ()  # What connects it: a hub, an adapter.
 
 
 @dataclass(frozen=True, slots=True)

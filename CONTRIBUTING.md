@@ -37,7 +37,23 @@ Everything is in [`knowledge.json`](custom_components/cloud_exit/data/knowledge.
 | `after` | Optional. The ids that must come first in a plan |
 | `shared` | Optional. `true` when many brands use it, such as HomeKit |
 
-If it only suits some of the devices of one brand, use `only` in that integration: `"only": { "matter": ["heating"] }`. In the same way, `note_roles` limits a `note` to some kinds of devices.
+If it only works with some models, and a page says which, add `fits`. The plan then compares them with the model and firmware that Home Assistant knows:
+
+```json
+"fits": {
+  "source": "https://example.com/supported-models",
+  "yes": ["Model A", "Series B*"],
+  "no": ["Model C"],
+  "firmware": { "Model D": "2.8.0" },
+  "about": { "en": "Which models work, in one sentence.", "fr": "Quels modèles conviennent, en une phrase." }
+}
+```
+
+- Write each model as Home Assistant shows it on the page of the device. Case, spaces and dashes do not matter. `*` is for "and everything that starts like this".
+- `no` hides the solution from the people who have this model. Only use it when the source says that it does not work. A model that is not listed is shown as "to check".
+- `firmware` is the first version that works.
+
+If it only suits some of the devices of one brand, use `only` in that integration: `"only": { "matter": ["heating"] }`. In the same way, `note_roles` limits a `note` to some kinds of devices. When the entities mislead about what a device is, `models` corrects it: a heat pump that cools looks like an air conditioner, but its adapter tells them apart.
 
 The kinds of devices are under `roles`. Each one lists the entities it is recognised by, and what can replace any device of that kind.
 

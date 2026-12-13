@@ -35,7 +35,7 @@ What others can see:
 
 - Every Home Assistant user can read the three sensors. They hold figures only.
 - The panel's script is served without authentication, as for every panel. It holds no data, but shows that Cloud Exit is installed.
-- Diagnostics hold figures and integration names, without device, area or automation names.
+- Diagnostics hold figures and integration names, without device, area or automation names, and without models.
 
 ## Alternatives
 
